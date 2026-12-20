@@ -5,8 +5,9 @@ import pytest
 from test_evaluacion import aleatoria
 from test_variables import con_futuro_alterado
 
+from centinela.calendario import inicio_semana
 from centinela.clima import celda, semanal
-from centinela.externos import Clima, Vecinos
+from centinela.externos import Clima, Nino, Vecinos, leer_icen
 from centinela.geografia import asignar, distancias_km
 from centinela.variables import calcular, entrenamiento
 
@@ -67,3 +68,22 @@ def test_clima_semanal():
 
 def test_celda():
     assert celda(-5.19, -80.63) == (-5.0, -80.625)
+
+
+def test_leer_icen():
+    assert leer_icen(["% titulo", "2023   6    2.57", ""]) == {2023 * 12 + 5: 2.57}
+
+
+def test_nino_usa_el_valor_de_dos_meses_antes():
+    m = aleatoria(2)
+    w0 = m.columna[2016, 21]  # la decisión cae en mayo: se conoce hasta marzo
+    inicios = [inicio_semana(a, s) for a, s in m.columna]
+    assert inicios[w0 - 1].month == 5
+    marzo = 2016 * 12 + 2
+    serie = {i: 0.0 for i in range(2010 * 12, 2018 * 12)}
+
+    def calcular(**cambios):
+        return Nino(serie | cambios.get("s", {}), inicios, np.array([0.0, 1.0]), np.array([0.0, 1.0])).calcular(m, w0, 2)
+
+    assert calcular(s={marzo: 3.0})[0, 0] == 3.0
+    np.testing.assert_array_equal(calcular(), calcular(s={marzo + 1: 9.0, marzo + 2: 9.0}))

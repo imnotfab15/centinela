@@ -4,14 +4,21 @@ Cada bloque recibe la matriz de casos, `w0` (inicio del periodo a predecir) y
 el retraso, y devuelve una fila por distrito.
 """
 
+from datetime import date
+from pathlib import Path
 from typing import Protocol
 
 import numpy as np
 import polars as pl
 
+from centinela.calendario import inicio_semana
 from centinela.clima import CLIMA
 from centinela.evaluacion import Matriz
 from centinela.geografia import CENTROIDES, distancias_km
+from centinela.panel import verificar_archivo
+
+ICEN = Path("data/raw/igp/ICEN.txt")
+ICEN_SHA256 = "14b3469df9397cb30359945f90a81768ae7fe86924ff66dbccc97d4e06af01a5"
 
 
 class Bloque(Protocol):
@@ -78,3 +85,48 @@ class Clima:
                 normal = np.mean([ventana(fin - 52 * k, largo) for k in range(1, self.ANOS + 1)], axis=0)
                 columnas.append(ventana(fin, largo) - normal)
         return np.column_stack(columnas)
+
+
+def leer_icen(lineas: list[str]) -> dict[int, float]:
+    """Serie mensual; la clave es año * 12 + mes - 1."""
+    serie = {}
+    for linea in lineas:
+        if linea.strip() and not linea.startswith("%"):
+            ano, mes, valor = linea.split()
+            serie[int(ano) * 12 + int(mes) - 1] = float(valor)
+    return serie
+
+
+class Nino:
+    """Índice Costero El Niño, con 2 meses de retraso.
+
+    El índice es igual para todo el país, así que por sí solo no cambia el orden
+    de los distritos en una regresión. Por eso se multiplica también por la posición.
+    """
+
+    RETRASO_MESES = 2
+
+    def __init__(self, serie: dict[int, float], inicios: list[date], lat: np.ndarray, lon: np.ndarray):
+        self.serie, self.inicios = serie, inicios
+        self.lat = (lat - lat.mean()) / lat.std()
+        self.lon = (lon - lon.mean()) / lon.std()
+
+    @classmethod
+    def desde_archivo(cls, m: Matriz) -> "Nino":
+        verificar_archivo(ICEN, ICEN_SHA256)
+        t = pl.read_parquet(CENTROIDES).sort("ubigeo")
+        if tuple(t["ubigeo"]) != m.distritos:
+            raise ValueError("Los distritos no coinciden con el panel")
+        inicios = [inicio_semana(a, s) for a, s in m.columna]
+        serie = leer_icen(ICEN.read_text(encoding="utf-8").splitlines())
+        return cls(serie, inicios, t["lat"].to_numpy(), t["lon"].to_numpy())
+
+    def calcular(self, m: Matriz, w0: int, retraso: int) -> np.ndarray:
+        decision = self.inicios[w0 - 1]
+        mes = decision.year * 12 + decision.month - 1 - self.RETRASO_MESES
+        valor, cambio = self.serie[mes], self.serie[mes] - self.serie[mes - 3]
+        maximo = max(self.serie[mes - i] for i in range(6))
+        n = np.ones(len(self.lat))
+        return np.column_stack([
+            n * valor, n * cambio, n * maximo, valor * self.lat, valor * self.lon,
+        ])

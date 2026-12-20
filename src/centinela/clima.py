@@ -20,6 +20,7 @@ CRUDO = Path("data/raw/nasa_power")
 CLIMA = Path("data/processed/clima.parquet")
 URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
 INICIO, FIN = date(1999, 12, 26), date(2026, 1, 3)
+PAUSA_S = 6  # el servidor corta la conexión si se consulta más rápido
 VARIABLES = {"T2M": "temperatura", "PRECTOTCORR": "lluvia"}
 
 
@@ -42,12 +43,12 @@ def _descargar(punto: tuple[float, float]) -> None:
                 cuerpo = r.read()
             json.loads(cuerpo)["properties"]["parameter"]
             destino.write_bytes(cuerpo)
-            time.sleep(0.5)
+            time.sleep(PAUSA_S)
             return
         except (OSError, ValueError, KeyError):
             if intento == 4:
                 raise
-            time.sleep(10 * 2**intento)
+            time.sleep(60 * (intento + 1))
 
 
 def semanal(parametros: dict[str, dict[str, float]], semanas: list[date]) -> dict[str, list[float]]:

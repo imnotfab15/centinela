@@ -1,11 +1,13 @@
 """Agrega datos de uno en uno y mide cuánto suma cada paso.
 
-Uso: python -m centinela.ablacion
+Uso: python -m centinela.ablacion [casos] [vecinos] [vecinos+clima] [vecinos+clima+nino]
 """
+
+import sys
 
 from centinela.analisis import intervalo, mejora
 from centinela.evaluacion import DESARROLLO, ESTRES, Matriz
-from centinela.externos import Clima, Vecinos
+from centinela.externos import Clima, Nino, Vecinos
 from centinela.modelos import CANDIDATOS, evaluar
 from centinela.panel import cargar_panel
 
@@ -14,9 +16,14 @@ TRAMOS = (("sem 1-12", slice(0, 3)), ("sem 13-24", slice(3, 6)), ("sem 25-52", s
 
 def main() -> None:
     m = Matriz.desde_panel(cargar_panel())
-    vecinos, clima = Vecinos.desde_archivo(m), Clima.desde_archivo(m)
-    pasos = {"casos": (), "+ vecinos": (vecinos,), "+ vecinos + clima": (vecinos, clima)}
-    for paso, bloques in pasos.items():
+    pasos = {
+        "casos": (),
+        "vecinos": (Vecinos,),
+        "vecinos+clima": (Vecinos, Clima),
+        "vecinos+clima+nino": (Vecinos, Clima, Nino),
+    }
+    for paso in sys.argv[1:] or pasos:
+        bloques = tuple(b.desde_archivo(m) for b in pasos[paso])
         print(f"\n== {paso}", flush=True)
         for titulo, anos in (("desarrollo", DESARROLLO), ("estrés", ESTRES)):
             r = [evaluar(m, a, bloques=bloques) for a in anos]

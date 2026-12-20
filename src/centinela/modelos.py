@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 
 from centinela.evaluacion import DESARROLLO, ESTRES, Matriz, elegir, periodos, puntajes, resultado
 from centinela.panel import cargar_panel
-from centinela.variables import NOMBRES, calcular, entrenamiento, exposicion
+from centinela.variables import calcular, entrenamiento, exposicion
 
 SEMILLAS = (0, 1, 2)
 ARBOLES = 300
@@ -40,7 +40,7 @@ def _lightgbm(objetivo: dict, relativo: bool):
     def ajustar(x, y, e) -> Predictor:
         datos = lgb.Dataset(
             x, y, init_score=np.log(e) if relativo else None,
-            feature_name=list(NOMBRES[: x.shape[1]]), free_raw_data=False,
+            free_raw_data=False,
         )
         modelos = [
             lgb.train({**PARAMETROS, **objetivo, "seed": s}, datos, ARBOLES) for s in SEMILLAS
@@ -64,15 +64,17 @@ CANDIDATOS = {
 }
 
 
-def evaluar(m: Matriz, ano: int, k: int = 20, retraso: int = 2) -> dict[str, np.ndarray]:
+def evaluar(
+    m: Matriz, ano: int, k: int = 20, retraso: int = 2, bloques: tuple = ()
+) -> dict[str, np.ndarray]:
     """Casos captados por periodo. Incluye R1, la lista ideal y el total."""
-    x, y, e = entrenamiento(m, ano, retraso)
+    x, y, e = entrenamiento(m, ano, retraso, bloques)
     predictores = {n: ajustar(x, y, e) for n, ajustar in CANDIDATOS.items()}
     filas: dict[str, list[int]] = {n: [] for n in ("R1 inercia", *CANDIDATOS, "Ideal", "Total")}
     for a, s in periodos(ano):
         real = resultado(m, a, s)
         w0 = m.columna[a, s]
-        variables, activo = calcular(m, w0, retraso)
+        variables, activo = calcular(m, w0, retraso, bloques)
         listas = {"R1 inercia": puntajes(m, a, s, retraso)["R1 inercia"]}
         for nombre, predecir in predictores.items():
             p = np.zeros(len(real))

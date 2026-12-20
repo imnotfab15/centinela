@@ -30,7 +30,7 @@ def _grupo(m: Matriz, digitos: int) -> np.ndarray:
     return np.unique([u[:digitos] for u in m.distritos], return_inverse=True)[1]
 
 
-def calcular(m: Matriz, w0: int, retraso: int) -> tuple[np.ndarray, np.ndarray]:
+def calcular(m: Matriz, w0: int, retraso: int, bloques: tuple = ()) -> tuple[np.ndarray, np.ndarray]:
     """Devuelve (variables, activo). `activo`: ya tuvo algún caso conocido."""
     if w0 < MINIMO_W0:
         raise ValueError("No hay historia suficiente")
@@ -69,7 +69,8 @@ def calcular(m: Matriz, w0: int, retraso: int) -> tuple[np.ndarray, np.ndarray]:
         u4 / (dep4 + 1),
         n * np.sin(angulo), n * np.cos(angulo),
     )
-    return np.column_stack(columnas), c.sum(1) > 0
+    extra = [b.calcular(m, w0, retraso) for b in bloques]
+    return np.column_stack([*columnas, *extra]), c.sum(1) > 0
 
 
 def exposicion(m: Matriz, w0: int, retraso: int) -> np.ndarray:
@@ -77,12 +78,14 @@ def exposicion(m: Matriz, w0: int, retraso: int) -> np.ndarray:
     return m.casos[:, w0 - retraso - 4 : w0 - retraso].sum(1) + 0.5
 
 
-def entrenamiento(m: Matriz, ano: int, retraso: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def entrenamiento(
+    m: Matriz, ano: int, retraso: int, bloques: tuple = ()
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Filas cuyo resultado ya se conocía en la primera decisión del año."""
     ultima_conocida = m.columna[ano, 1] - 1 - retraso
     xs, ys, es = [], [], []
     for w0 in range(MINIMO_W0, ultima_conocida - 3 + 1):
-        x, activo = calcular(m, w0, retraso)
+        x, activo = calcular(m, w0, retraso, bloques)
         xs.append(x[activo].astype(np.float32))
         ys.append(m.casos[activo, w0 : w0 + 4].sum(1))
         es.append(exposicion(m, w0, retraso)[activo])

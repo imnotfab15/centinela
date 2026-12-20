@@ -7,7 +7,7 @@ name = "centinela"
 version = "0.1.0"
 description = "Simulador histórico de decisiones frente al dengue en el Perú"
 requires-python = ">=3.11"
-dependencies = ["polars>=2.2"]
+dependencies = ["numpy>=2", "polars>=2.2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=9"]

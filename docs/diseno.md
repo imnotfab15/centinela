@@ -1,6 +1,6 @@
 # Centinela: documento de diseño
 
-- **Versión:** 1.2, 19 de diciembre de 2026
+- **Versión:** 1.3, 19 de diciembre de 2026
 - **Estado:** métricas y reglas fijadas antes de descargar y analizar los datos. De ellos solo se vieron las columnas y unas pocas filas del inicio y del final del archivo.
 - **Cambios:** toda modificación posterior se anota en la sección 12, con fecha y motivo.
 
@@ -160,3 +160,4 @@ flowchart LR
 | 2026-12-19 | Versión inicial | – |
 | 2026-12-19 | 1.1: se quita el filtro de altitud; se precisan periodos, fórmula de R3 y empates | No excluir casos ni depender de una fuente de altitud. Decidido tras la fase 0 y **antes** de calcular cualquier Captura@20 |
 | 2026-12-19 | 1.2: el clima pasa de Open-Meteo a NASA POWER. Los criterios no cambian | El plan gratuito de Open-Meteo obligaría a esperar semanas |
+| 2026-12-19 | 1.3: el simulador usa HTML, CSS y JavaScript sin React. La primera partida es solo Piura, con 10 distritos en vez de 20 | No necesita compilación ni servidor. Elegir 20 entre todo el país es lento para quien entra por primera vez. El estudio nacional no cambia |

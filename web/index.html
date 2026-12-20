@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centinela: ¿dónde enviarías las brigadas?</title>
+<meta name="description" content="Simulador histórico: elige dónde actuar frente al dengue en Piura, marzo de 2023, y compárate con una regla simple.">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+  <strong>Centinela</strong>
+  <span>Simulador histórico. No es una alerta sanitaria actual.</span>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="fecha" id="fecha"></p>
+    <h1 id="titulo" tabindex="-1"></h1>
+    <p id="bajada"></p>
+  </section>
+
+  <div class="tablero">
+    <section class="mapa" aria-label="Mapa de Piura por distrito">
+      <h2 id="mapa-titulo"></h2>
+      <div class="leyenda" id="leyenda"></div>
+      <svg id="mapa" role="img" aria-labelledby="mapa-titulo"></svg>
+    </section>
+
+    <section id="panel-elegir" aria-label="Distritos">
+      <div class="cabecera">
+        <h2>Distritos</h2>
+        <label>Ordenar por
+          <select id="orden">
+            <option value="nombre">Nombre</option>
+            <option value="casos">Casos recientes</option>
+            <option value="alza">Mayor aumento</option>
+          </select>
+        </label>
+      </div>
+      <p class="ayuda" id="ayuda-lista"></p>
+      <ul id="lista"></ul>
+    </section>
+
+    <section id="panel-resultado" hidden aria-label="Resultado">
+      <div class="cifra"><span id="cifra"></span><p id="cifra-texto"></p></div>
+      <p id="veredicto"></p>
+
+      <h2 id="barras-titulo">Porcentaje de casos captados</h2>
+      <div id="barras" class="barras"></div>
+
+      <label class="interruptor">
+        <input type="checkbox" id="rapido" role="switch">
+        <span>¿Y si los datos hubieran llegado una semana antes?</span>
+      </label>
+      <p id="rapido-texto" aria-live="polite"></p>
+
+      <details>
+        <summary>Ver los distritos</summary>
+        <div class="tabla"><table>
+          <thead><tr><th scope="col">Distrito</th><th scope="col">Casos</th><th scope="col">Tú</th><th scope="col">Regla</th></tr></thead>
+          <tbody id="filas"></tbody>
+        </table></div>
+      </details>
+    </section>
+  </div>
+
+  <section class="estudio" id="estudio" hidden>
+    <h2>Una partida no prueba nada. Cinco años, un poco más.</h2>
+    <p>Repetimos la decisión 65 veces, eligiendo 20 distritos en todo el Perú, en 2016–2019 y 2022. Estos son los promedios:</p>
+    <div id="barras-estudio" class="barras"></div>
+    <p>El modelo con clima y vecinos mejora poco a la regla. Recibir los datos una semana antes ayuda algo más, sin ningún modelo. En la prueba final, el modelo ganó en 2024 y perdió en 2025, así que no lo adoptamos.</p>
+  </section>
+
+  <section class="notas">
+    <h2>Lo que este simulador no dice</h2>
+    <ul>
+      <li><strong>Captar casos no es evitarlos.</strong> No medimos el efecto de una brigada.</li>
+      <li><strong>El retraso de los datos es un supuesto.</strong> Usamos dos semanas, y las cifras históricas ya están corregidas.</li>
+      <li><strong>Contar casos favorece a los distritos grandes.</strong> Uno pequeño puede tener más riesgo por habitante.</li>
+    </ul>
+    <p class="fuentes">Casos probables y confirmados: <a href="https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue">MINSA, Perú</a>. Límites: <a href="https://data.humdata.org/dataset/cod-ab-per">IGN vía HDX</a> (CC BY-IGO), simplificados.</p>
+  </section>
+</main>
+
+<footer class="accion" id="accion">
+  <p id="contador" aria-live="polite"></p>
+  <button type="button" id="borrar" class="secundario">Borrar</button>
+  <button type="button" id="avanzar"></button>
+</footer>
+
+<div id="globo" hidden></div>
+<noscript>Este simulador necesita JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=2", "polars>=2.2"]
 
 [project.optional-dependencies]
-dev = ["pytest>=9"]
+dev = ["duckdb>=1", "pytest>=9"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

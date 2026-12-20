@@ -3,94 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Centinela: ¿dónde enviarías las brigadas?</title>
-<meta name="description" content="Simulador histórico: elige dónde actuar frente al dengue en Piura, marzo de 2023, y compárate con una regla simple.">
-<link rel="stylesheet" href="estilos.css">
+<title>Centinela: decidir frente al dengue en el Perú</title>
+<meta name="description" content="26 años de dengue en el Perú, un simulador de decisiones y lo que aprendimos al comparar un modelo con una regla simple.">
+<link rel="stylesheet" href="estilos.css?v=5">
 </head>
 <body>
-<header class="barra">
-  <strong>Centinela</strong>
-  <span>Simulador histórico. No es una alerta sanitaria actual.</span>
-</header>
+<div class="marco">
+  <aside class="lateral">
+    <a class="marca" href="#panorama">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><circle cx="16" cy="16" r="8.5"/><circle cx="16" cy="16" r="3"/></svg>
+      Centinela
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#panorama">Panorama</a>
+      <a href="#simulador">Simulador</a>
+      <a href="#hallazgos">Hallazgos</a>
+      <a href="#metodo">Método</a>
+    </nav>
+    <p class="aviso">Estudio con datos históricos. No es una alerta sanitaria actual.</p>
+  </aside>
 
-<main>
-  <section class="intro">
-    <p class="fecha" id="fecha"></p>
-    <h1 id="titulo" tabindex="-1"></h1>
-    <p id="bajada"></p>
-  </section>
+  <main>
+    <p id="error" hidden>No se pudieron cargar los datos. Recarga la página; si la abriste como archivo, necesita un servidor local.</p>
 
-  <div class="tablero">
-    <section class="mapa" aria-label="Mapa de Piura por distrito">
-      <h2 id="mapa-titulo"></h2>
-      <div class="leyenda" id="leyenda"></div>
-      <svg id="mapa" role="img" aria-labelledby="mapa-titulo"></svg>
-    </section>
-
-    <section id="panel-elegir" aria-label="Distritos">
-      <div class="cabecera">
-        <h2>Distritos</h2>
-        <label>Ordenar por
-          <select id="orden">
-            <option value="nombre">Nombre</option>
-            <option value="casos">Casos recientes</option>
-            <option value="alza">Mayor aumento</option>
-          </select>
-        </label>
+    <!-- Panorama -->
+    <section id="panorama" class="seccion" hidden>
+      <header class="encabezado">
+        <h1 tabindex="-1">26 años de dengue en el Perú</h1>
+        <p>Casos probables y confirmados, de 2000 a 2025. Elige un año para ver dónde ocurrieron.</p>
+      </header>
+      <div class="tarjetas">
+        <div class="tarjeta"><span>Casos registrados</span><b id="k-casos"></b></div>
+        <div class="tarjeta lima"><span>Distritos con algún caso</span><b id="k-distritos"></b></div>
+        <div class="tarjeta lila"><span>De todos los casos, en 2023 y 2024</span><b id="k-parte"></b></div>
+        <a class="tarjeta tinta" href="#simulador"><span>¿Dónde enviarías las brigadas?</span><b>Jugar <i aria-hidden="true">↗</i></b></a>
       </div>
-      <p class="ayuda" id="ayuda-lista"></p>
-      <ul id="lista"></ul>
+      <div class="rejilla">
+        <div class="panel">
+          <div class="panel-cabeza">
+            <h2>Casos por distrito</h2>
+            <div class="paso"><button type="button" id="ano-menos" aria-label="Año anterior">‹</button><output id="ano" aria-live="polite"></output><button type="button" id="ano-mas" aria-label="Año siguiente">›</button></div>
+          </div>
+          <div class="leyenda" id="p-leyenda"></div>
+          <svg id="p-mapa" class="mapa" role="img" aria-label="Mapa del Perú con los casos de dengue por distrito"></svg>
+          <p class="nota" id="p-nota"></p>
+        </div>
+        <div class="columna">
+          <div class="panel">
+            <div class="panel-cabeza"><h2>Casos por año</h2><b id="ano-total"></b></div>
+            <div class="anos" id="anos"></div>
+            <p class="nota">De 2000 a 2007 la mayoría de registros eran probables; desde 2009, la mayoría son confirmados. Compara con cuidado los años antiguos.</p>
+          </div>
+          <div class="panel">
+            <h2 id="dep-titulo"></h2>
+            <ol class="ranking" id="ranking"></ol>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section id="panel-resultado" hidden aria-label="Resultado">
-      <div class="cifra"><span id="cifra"></span><p id="cifra-texto"></p></div>
-      <p id="veredicto"></p>
+    <!-- Simulador -->
+    <section id="simulador" class="seccion" hidden>
+      <header class="encabezado">
+        <p class="fecha" id="fecha"></p>
+        <h1 id="titulo" tabindex="-1"></h1>
+        <p id="bajada"></p>
+      </header>
+      <div class="filtros">
+        <label>Departamento <select id="dep"></select></label>
+        <fieldset><legend>Año</legend><div id="partida-anos" class="pastillas"></div></fieldset>
+      </div>
+      <div class="rejilla">
+        <div class="panel">
+          <h2 id="mapa-titulo"></h2>
+          <div class="leyenda" id="s-leyenda"></div>
+          <svg id="s-mapa" class="mapa" role="img" aria-labelledby="mapa-titulo"></svg>
+        </div>
+        <div class="panel" id="panel-elegir">
+          <div class="panel-cabeza">
+            <h2>Distritos</h2>
+            <label>Ordenar <select id="orden">
+              <option value="nombre">Nombre</option>
+              <option value="casos">Casos recientes</option>
+              <option value="alza">Mayor aumento</option>
+            </select></label>
+          </div>
+          <p class="nota">Cada barra es una semana. En naranja, las 4 más recientes, que suman el número de la derecha. Las alturas están suavizadas para que se vean los distritos pequeños.</p>
+          <ul id="lista"></ul>
+        </div>
+        <div class="columna" id="panel-resultado" hidden>
+          <div class="panel lima">
+            <div class="cifra"><b id="cifra"></b><p id="cifra-texto"></p></div>
+            <p id="veredicto"></p>
+          </div>
+          <div class="panel">
+            <h2>Porcentaje de casos captados</h2>
+            <div id="barras" class="barras"></div>
+            <label class="interruptor">
+              <input type="checkbox" id="rapido" role="switch">
+              <span>¿Y si los datos hubieran llegado una semana antes?</span>
+            </label>
+            <p id="rapido-texto" aria-live="polite"></p>
+            <details>
+              <summary>Ver los distritos</summary>
+              <div class="tabla"><table>
+                <thead><tr><th scope="col">Distrito</th><th scope="col">Casos</th><th scope="col">Tú</th><th scope="col">Regla</th></tr></thead>
+                <tbody id="filas"></tbody>
+              </table></div>
+            </details>
+            <p class="nota">Una partida es un ejemplo, no una prueba. <a href="#hallazgos">Mira los 10 años del estudio</a>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="accion">
+        <p id="contador" aria-live="polite"></p>
+        <button type="button" id="borrar" class="secundario">Borrar</button>
+        <button type="button" id="avanzar"></button>
+      </div>
+    </section>
 
-      <h2 id="barras-titulo">Porcentaje de casos captados</h2>
-      <div id="barras" class="barras"></div>
+    <!-- Hallazgos -->
+    <section id="hallazgos" class="seccion" hidden>
+      <header class="encabezado">
+        <h1 tabindex="-1">Recibir los datos una semana antes ayudó tanto o más que un modelo</h1>
+        <p>Repetimos la decisión 130 veces en 10 años: elegir 20 distritos en todo el país y contar cuántos de los casos siguientes ocurrieron ahí.</p>
+      </header>
+      <div class="tarjetas tres">
+        <div class="tarjeta lima"><span>Datos una semana antes, con la regla simple</span><b id="h-rapida"></b><small>puntos de mejora, en desarrollo</small></div>
+        <div class="tarjeta lila"><span>Mejor modelo, con clima y vecinos</span><b id="h-modelo"></b><small>puntos de mejora, en desarrollo</small></div>
+        <div class="tarjeta"><span>Meta fijada para adoptar el modelo</span><b>+3.0</b><small>No se alcanzó. Usamos la regla simple.</small></div>
+      </div>
+      <div class="panel">
+        <h2>Puntos ganados sobre la regla simple, por año</h2>
+        <div class="leyenda"><span><i style="background:var(--lima-fuerte)"></i>Datos una semana antes</span><span><i style="background:var(--lila-fuerte)"></i>Mejor modelo</span></div>
+        <div class="desliza"><svg id="h-grafico" role="img" aria-label="Puntos ganados sobre la regla simple por año. Los valores están en la tabla siguiente."></svg></div>
+        <p id="h-resumen"></p>
+        <details>
+          <summary>Ver la tabla</summary>
+          <div class="tabla"><table>
+            <thead><tr><th scope="col">Año</th><th scope="col">Regla simple</th><th scope="col">Modelo</th><th scope="col">Datos una semana antes</th><th scope="col">Elección perfecta</th></tr></thead>
+            <tbody id="h-filas"></tbody>
+          </table></div>
+          <p class="nota">Porcentaje de los casos del país que ocurrieron en los 20 distritos elegidos.</p>
+        </details>
+      </div>
+      <div class="rejilla iguales">
+        <div class="panel">
+          <h2>La regla simple</h2>
+          <p>Elegir los distritos con más casos en las últimas 4 semanas conocidas. Cabe en una línea y captó el <b id="h-regla"></b> de los casos en los años de desarrollo. La elección perfecta, que conoce el futuro, llegó al <b id="h-ideal"></b>.</p>
+        </div>
+        <div class="panel">
+          <h2>El modelo</h2>
+          <p>Probamos 12 combinaciones de modelos y datos. Añadir distritos vecinos, clima y El Niño no mejoró con claridad. El mejor modelo ganó en 2024 y perdió en 2025, la prueba final, así que no lo adoptamos.</p>
+        </div>
+      </div>
+    </section>
 
-      <label class="interruptor">
-        <input type="checkbox" id="rapido" role="switch">
-        <span>¿Y si los datos hubieran llegado una semana antes?</span>
-      </label>
-      <p id="rapido-texto" aria-live="polite"></p>
-
-      <details>
-        <summary>Ver los distritos</summary>
+    <!-- Método -->
+    <section id="metodo" class="seccion" hidden>
+      <header class="encabezado">
+        <h1 tabindex="-1">Primero las reglas, después los datos</h1>
+        <p>Fijamos cómo mediríamos el éxito antes de descargar el archivo, para no acomodar la meta al resultado.</p>
+      </header>
+      <ol class="etapas">
+        <li class="tarjeta"><span>1. Diseño</span><p>Métrica, años de prueba y meta de +3 puntos, por escrito.</p></li>
+        <li class="tarjeta"><span>2. Datos</span><p>Revisamos 1,065,274 registros. Las filas repetidas coincidían con el azar, así que no borramos ninguna.</p></li>
+        <li class="tarjeta lila"><span>3. Regla simple</span><p>Medimos primero lo fácil, para saber si había margen para un modelo.</p></li>
+        <li class="tarjeta lila"><span>4. Modelos</span><p>Cada modelo aprendió solo del pasado. Pruebas automáticas revisan que no vea el futuro.</p></li>
+        <li class="tarjeta lima"><span>5. Prueba final</span><p>2024 y 2025 se abrieron una sola vez, con todo congelado.</p></li>
+      </ol>
+      <div class="rejilla iguales">
+        <div class="panel">
+          <h2>Lo que este estudio no dice</h2>
+          <ul class="puntos">
+            <li><b>Captar casos no es evitarlos.</b> No medimos el efecto de una brigada.</li>
+            <li><b>El retraso es un supuesto.</b> Usamos dos semanas, y las cifras históricas ya están corregidas.</li>
+            <li><b>Contar casos favorece a los distritos grandes.</b> Uno pequeño puede tener más riesgo por habitante.</li>
+            <li><b>Un cero puede ser falta de reporte.</b> El archivo no permite distinguirlo.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h2>Cómo se eligieron las partidas</h2>
+          <p>Los seis departamentos con más casos entre los que tienen más de 40 distritos. Siempre la misma fecha, fines de marzo, de 2016 a 2025, si hubo al menos 500 casos en las 4 semanas siguientes.</p>
+          <p>En el simulador eliges 10 distritos de un departamento. En el estudio son 20 de todo el país.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Fuentes</h2>
         <div class="tabla"><table>
-          <thead><tr><th scope="col">Distrito</th><th scope="col">Casos</th><th scope="col">Tú</th><th scope="col">Regla</th></tr></thead>
-          <tbody id="filas"></tbody>
+          <thead><tr><th scope="col">Dato</th><th scope="col">Fuente</th></tr></thead>
+          <tbody>
+            <tr><td>Casos de dengue</td><td><a href="https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue">Ministerio de Salud del Perú</a></td></tr>
+            <tr><td>Límites de distritos</td><td><a href="https://data.humdata.org/dataset/cod-ab-per">Instituto Geográfico Nacional, vía HDX</a> (CC BY-IGO), simplificados</td></tr>
+            <tr><td>Lluvia y temperatura</td><td><a href="https://power.larc.nasa.gov/">NASA POWER</a></td></tr>
+            <tr><td>El Niño costero</td><td><a href="http://met.igp.gob.pe/datos/ICEN.txt">Instituto Geofísico del Perú</a></td></tr>
+          </tbody>
         </table></div>
-      </details>
+      </div>
     </section>
-  </div>
-
-  <section class="estudio" id="estudio" hidden>
-    <h2>Una partida no prueba nada. Cinco años, un poco más.</h2>
-    <p>Repetimos la decisión 65 veces, eligiendo 20 distritos en todo el Perú, en 2016–2019 y 2022. Estos son los promedios:</p>
-    <div id="barras-estudio" class="barras"></div>
-    <p>El modelo con clima y vecinos mejora poco a la regla. Recibir los datos una semana antes ayuda algo más, sin ningún modelo. En la prueba final, el modelo ganó en 2024 y perdió en 2025, así que no lo adoptamos.</p>
-  </section>
-
-  <section class="notas">
-    <h2>Lo que este simulador no dice</h2>
-    <ul>
-      <li><strong>Captar casos no es evitarlos.</strong> No medimos el efecto de una brigada.</li>
-      <li><strong>El retraso de los datos es un supuesto.</strong> Usamos dos semanas, y las cifras históricas ya están corregidas.</li>
-      <li><strong>Contar casos favorece a los distritos grandes.</strong> Uno pequeño puede tener más riesgo por habitante.</li>
-    </ul>
-    <p class="fuentes">Casos probables y confirmados: <a href="https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue">MINSA, Perú</a>. Límites: <a href="https://data.humdata.org/dataset/cod-ab-per">IGN vía HDX</a> (CC BY-IGO), simplificados.</p>
-  </section>
-</main>
-
-<footer class="accion" id="accion">
-  <p id="contador" aria-live="polite"></p>
-  <button type="button" id="borrar" class="secundario">Borrar</button>
-  <button type="button" id="avanzar"></button>
-</footer>
-
+  </main>
+</div>
 <div id="globo" hidden></div>
-<noscript>Este simulador necesita JavaScript.</noscript>
-<script src="app.js"></script>
+<noscript>Esta página necesita JavaScript.</noscript>
+<script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

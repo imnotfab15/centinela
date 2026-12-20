@@ -15,7 +15,7 @@ Porcentaje de los casos de las 4 semanas siguientes que ocurrió en los 20 distr
 | Regla simple, con datos una semana antes | 65.1 % | 40.9 % | 56.8 % |
 | Elección perfecta, conociendo el futuro | 75.4 % | 48.6 % | 61.4 % |
 
-El modelo no alcanzó la meta de +3 puntos fijada antes de ver los datos, y perdió en 2025. **Recibir los datos una semana antes ayudó más que el modelo.**
+El modelo no alcanzó la meta de +3 puntos fijada antes de ver los datos, y perdió en 2025. **Recibir los datos una semana antes ayudó tanto o más que el modelo.**
 
 ## Cómo se hizo
 
@@ -26,7 +26,9 @@ El modelo no alcanzó la meta de +3 puntos fijada antes de ver los datos, y perd
 5. [Vecinos, clima y El Niño](docs/fase2b_datos_externos.md)
 6. [Prueba final](docs/prueba_final.md), ejecutada una sola vez
 
-## Ver el simulador
+## Ver la web
+
+Cuatro secciones: panorama nacional, simulador (26 partidas en 6 departamentos), hallazgos y método.
 
 ```
 python -m http.server 8123 --directory web

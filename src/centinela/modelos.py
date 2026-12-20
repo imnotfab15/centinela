@@ -65,12 +65,13 @@ CANDIDATOS = {
 
 
 def evaluar(
-    m: Matriz, ano: int, k: int = 20, retraso: int = 2, bloques: tuple = ()
+    m: Matriz, ano: int, k: int = 20, retraso: int = 2, bloques: tuple = (),
+    candidatos: tuple[str, ...] = tuple(CANDIDATOS),
 ) -> dict[str, np.ndarray]:
     """Casos captados por periodo. Incluye R1, la lista ideal y el total."""
     x, y, e = entrenamiento(m, ano, retraso, bloques)
-    predictores = {n: ajustar(x, y, e) for n, ajustar in CANDIDATOS.items()}
-    filas: dict[str, list[int]] = {n: [] for n in ("R1 inercia", *CANDIDATOS, "Ideal", "Total")}
+    predictores = {n: CANDIDATOS[n](x, y, e) for n in candidatos}
+    filas: dict[str, list[int]] = {n: [] for n in ("R1 inercia", *candidatos, "Ideal", "Total")}
     for a, s in periodos(ano):
         real = resultado(m, a, s)
         w0 = m.columna[a, s]

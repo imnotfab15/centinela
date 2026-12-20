@@ -1,0 +1,8 @@
+# Datos: el archivo del MINSA tiene una fila por caso
+data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.env

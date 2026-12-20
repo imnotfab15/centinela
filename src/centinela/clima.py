@@ -1,54 +1,69 @@
 """Clima semanal por distrito desde NASA POWER (MERRA-2, celdas de 0.5° x 0.625°).
 
+Lee el archivo masivo oficial (Zarr en AWS). Son los mismos datos que los de la
+API, que corta la conexión al pedir muchas zonas.
+
 Uso: python -m centinela.clima
 """
 
-import json
-import time
-import urllib.parse
 import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
 import polars as pl
+from numcodecs import Blosc
 
 from centinela.geografia import CENTROIDES
 from centinela.panel import cargar_panel
 
-CRUDO = Path("data/raw/nasa_power")
+CRUDO = Path("data/raw/nasa_power_zarr")
 CLIMA = Path("data/processed/clima.parquet")
-URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
-INICIO, FIN = date(1999, 12, 26), date(2026, 1, 3)
-PAUSA_S = 6  # el servidor corta la conexión si se consulta más rápido
+URL = (
+    "https://nasa-power.s3.us-west-2.amazonaws.com/"
+    "merra2/temporal/power_merra2_daily_temporal_lst.zarr"
+)
 VARIABLES = {"T2M": "temperatura", "PRECTOTCORR": "lluvia"}
+PRIMER_DIA = date(1980, 12, 31)  # eje `time` del archivo, comprobado contra la API
+BLOQUE = (5844, 15, 15)  # días, latitudes, longitudes por archivo
 
 
 def celda(lat: float, lon: float) -> tuple[float, float]:
     return round(lat / 0.5) * 0.5, round(lon / 0.625) * 0.625
 
 
-def _descargar(punto: tuple[float, float]) -> None:
-    lat, lon = punto
-    destino = CRUDO / f"{lat}_{lon}.json"
-    if destino.exists():
-        return
-    consulta = urllib.parse.urlencode({
-        "parameters": ",".join(VARIABLES), "community": "AG", "latitude": lat, "longitude": lon,
-        "start": f"{INICIO:%Y%m%d}", "end": f"{FIN:%Y%m%d}", "format": "JSON",
-    })
-    for intento in range(5):
-        try:
-            with urllib.request.urlopen(f"{URL}?{consulta}", timeout=120) as r:
-                cuerpo = r.read()
-            json.loads(cuerpo)["properties"]["parameter"]
-            destino.write_bytes(cuerpo)
-            time.sleep(PAUSA_S)
-            return
-        except (OSError, ValueError, KeyError):
-            if intento == 4:
-                raise
-            time.sleep(60 * (intento + 1))
+def indices(lat: float, lon: float) -> tuple[int, int]:
+    return round((lat + 90) / 0.5), round((lon + 180) / 0.625)
+
+
+def _bloque(variable: str, t: int, i: int, j: int) -> np.ndarray:
+    nombre = f"{t}.{i}.{j}"
+    destino = CRUDO / variable / nombre
+    if not destino.exists():
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(f"{URL}/{variable}/{nombre}", timeout=120) as r:
+            destino.write_bytes(r.read())
+    datos = np.frombuffer(Blosc().decode(destino.read_bytes()), "<f4").reshape(BLOQUE)
+    return datos.astype(float) / 100 + 1000  # escala declarada en el archivo
+
+
+def series(celdas: list[tuple[float, float]], tiempos: tuple[int, ...] = (1, 2)) -> dict:
+    """Serie diaria por celda y variable. Los bloques 1 y 2 cubren 1997-2028."""
+    salida: dict = {c: {} for c in celdas}
+    for variable in VARIABLES:
+        cache = {}
+        for c in celdas:
+            i, j = indices(*c)
+            clave = (i // 15, j // 15)
+            if clave not in cache:
+                cache[clave] = np.concatenate([_bloque(variable, t, *clave) for t in tiempos])
+            salida[c][variable] = cache[clave][:, i % 15, j % 15]
+    return salida
+
+
+def por_fecha(valores: np.ndarray, primer_bloque: int = 1) -> dict[str, float]:
+    inicio = PRIMER_DIA + timedelta(days=primer_bloque * BLOQUE[0])
+    return {f"{inicio + timedelta(days=d):%Y%m%d}": v for d, v in enumerate(np.round(valores, 2))}
 
 
 def semanal(parametros: dict[str, dict[str, float]], semanas: list[date]) -> dict[str, list[float]]:
@@ -59,24 +74,21 @@ def semanal(parametros: dict[str, dict[str, float]], semanas: list[date]) -> dic
         valores = np.array([
             [serie[f"{ini + timedelta(days=d):%Y%m%d}"] for d in range(7)] for ini in semanas
         ])
-        if (valores <= -900).any():
+        if not np.isfinite(valores).all() or (valores <= -900).any():
             raise ValueError(f"Faltan datos de {origen}")
         salida[nombre] = (valores.sum(1) if nombre == "lluvia" else valores.mean(1)).tolist()
     return salida
 
 
 def main() -> None:
-    CRUDO.mkdir(parents=True, exist_ok=True)
     centros = pl.read_parquet(CENTROIDES)
     por_distrito = {u: celda(lat, lon) for u, lat, lon, _ in centros.rows()}
     celdas = sorted(set(por_distrito.values()))
-    for c in celdas:  # de una en una: en paralelo el servidor corta la conexión
-        _descargar(c)
     # El calendario sale del panel completo; aquí no se usan casos.
     semanas = cargar_panel(incluir_prueba=True)["inicio"].unique().sort().to_list()
     datos = {
-        c: semanal(json.loads((CRUDO / f"{c[0]}_{c[1]}.json").read_text())["properties"]["parameter"], semanas)
-        for c in celdas
+        c: semanal({v: por_fecha(x) for v, x in variables.items()}, semanas)
+        for c, variables in series(celdas).items()
     }
     tabla = pl.concat([
         pl.DataFrame({"inicio": semanas, **datos[c]}).with_columns(ubigeo=pl.lit(u))

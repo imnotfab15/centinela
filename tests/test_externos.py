@@ -6,7 +6,7 @@ from test_evaluacion import aleatoria
 from test_variables import con_futuro_alterado
 
 from centinela.calendario import inicio_semana
-from centinela.clima import celda, semanal
+from centinela.clima import celda, indices, por_fecha, semanal
 from centinela.externos import Clima, Nino, Vecinos, leer_icen
 from centinela.geografia import asignar, distancias_km
 from centinela.variables import calcular, entrenamiento
@@ -87,3 +87,9 @@ def test_nino_usa_el_valor_de_dos_meses_antes():
 
     assert calcular(s={marzo: 3.0})[0, 0] == 3.0
     np.testing.assert_array_equal(calcular(), calcular(s={marzo + 1: 9.0, marzo + 2: 9.0}))
+
+
+def test_ejes_del_archivo_masivo():
+    """Comprobado contra la API: un día de desfase altera todas las semanas."""
+    assert list(por_fecha(np.zeros(2))) == ["19961231", "19970101"]
+    assert indices(-10.5, -75.625) == (159, 167)

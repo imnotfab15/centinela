@@ -1,6 +1,6 @@
 # Centinela: documento de diseño
 
-- **Versión:** 1.0, 19 de diciembre de 2026
+- **Versión:** 1.1, 19 de diciembre de 2026
 - **Estado:** métricas y reglas fijadas antes de descargar y analizar los datos. De ellos solo se vieron las columnas y unas pocas filas del inicio y del final del archivo.
 - **Cambios:** toda modificación posterior se anota en la sección 12, con fecha y motivo.
 
@@ -17,7 +17,7 @@ Centinela es un **simulador histórico de decisiones**. La persona viaja a una f
 | Tema | Decisión |
 |---|---|
 | Público | Reclutadores y público general; sección técnica aparte |
-| Modelo | Todo el país, en distritos con transmisión posible |
+| Modelo | Todo el país |
 | Historia principal | Piura, 2023 |
 | Fuera de la versión 1 | Tiempo real, satélite, deep learning, chatbot, login |
 
@@ -39,8 +39,8 @@ Las diferencias se basan en la información pública revisada, no en una revisi�
 - **Objetivo `Y(i,t)`:** casos del distrito `i` en las semanas `t+1` a `t+4`.
 - **Caso:** registro probable o confirmado (`tipo_dx` P o C).
 - **Presupuesto `K` = 20 distritos.**
-- **Frecuencia:** una decisión cada 4 semanas, para que los periodos evaluados no se superpongan.
-- **Distritos elegibles:** altitud media menor de 2500 m, como en Dostal et al. Se informará qué porcentaje de casos queda fuera.
+- **Frecuencia:** 13 decisiones por año. Los periodos evaluados son las semanas 1–4, 5–8, …, 49–52, y no se superponen. `t` es la semana anterior a cada periodo. La semana 53 no se evalúa.
+- **Distritos elegibles:** todos los del país, sin filtro de altitud.
 
 ## 5. Datos
 
@@ -50,7 +50,7 @@ Las diferencias se basan en la información pública revisada, no en una revisi�
 | [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) | Lluvia y temperatura | Límites de uso, y cobertura por distrito |
 | [INEI, población 2018–2026](https://cdna.www.gob.pe/en/institucion/inei/informes-publicaciones/6894980-peru-poblacion-total-proyectada-al-30-de-junio-de-cada-ano-segun-departamento-provincia-y-distrito-2018-2026) | Tasas por habitante | Presencia de ubigeo; fuente para antes de 2018 |
 | Índice ICEN | El Niño costero | Fecha real de publicación |
-| Límites distritales | Mapa, vecinos, altitud | Fuente y licencia |
+| Límites distritales | Mapa y vecinos | Fuente y licencia |
 
 **Privacidad:** el archivo del MINSA tiene una fila por caso, con edad, sexo y localidad. Solo se publicarán totales por distrito y semana.
 
@@ -70,7 +70,8 @@ Las diferencias se basan en la información pública revisada, no en una revisi�
 **Reglas simples**
 - **R1, inercia:** más casos en las últimas 4 semanas conocidas.
 - **R2, estacional:** más casos, en promedio, en las mismas semanas de los 5 años anteriores.
-- **R3, crecimiento:** R1 ajustada por el cambio respecto de las 4 semanas previas.
+- **R3, crecimiento:** R1 × (casos de las últimas 4 semanas conocidas + 1) ÷ (casos de las 4 previas + 1), con el factor limitado entre 0.5 y 2.
+- **Empates:** gana el distrito con más casos en las últimas 52 semanas conocidas y, si persiste, el de menor ubigeo.
 
 **Modelos**
 - **M1:** regresión de conteos regularizada.
@@ -94,7 +95,7 @@ Cada año se evalúa con un modelo entrenado solo con información anterior.
 
 ### Métrica principal: Captura@20
 
-> Casos ocurridos en los 20 distritos elegidos ÷ casos ocurridos en todos los distritos elegibles
+> Casos ocurridos en los 20 distritos elegidos ÷ casos ocurridos en todo el país
 
 Se suman las decisiones de cada año para obtener un valor anual. El resultado de desarrollo es el promedio simple de los años.
 
@@ -157,3 +158,4 @@ flowchart LR
 | Fecha | Cambio | Motivo |
 |---|---|---|
 | 2026-12-19 | Versión inicial | – |
+| 2026-12-19 | 1.1: se quita el filtro de altitud; se precisan periodos, fórmula de R3 y empates | No excluir casos ni depender de una fuente de altitud. Decidido tras la fase 0 y **antes** de calcular cualquier Captura@20 |

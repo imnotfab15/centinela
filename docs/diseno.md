@@ -1,6 +1,6 @@
 # Centinela: documento de diseño
 
-- **Versión:** 1.1, 19 de diciembre de 2026
+- **Versión:** 1.2, 19 de diciembre de 2026
 - **Estado:** métricas y reglas fijadas antes de descargar y analizar los datos. De ellos solo se vieron las columnas y unas pocas filas del inicio y del final del archivo.
 - **Cambios:** toda modificación posterior se anota en la sección 12, con fecha y motivo.
 
@@ -47,7 +47,7 @@ Las diferencias se basan en la información pública revisada, no en una revisi�
 | Fuente | Uso | Por comprobar en la fase 0 |
 |---|---|---|
 | [MINSA, vigilancia de dengue](https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue) (2000–2025) | Casos | Si `semana` es de inicio de síntomas o de notificación; duplicados; semana 53; ubigeos inválidos |
-| [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) | Lluvia y temperatura | Límites de uso, y cobertura por distrito |
+| [NASA POWER](https://power.larc.nasa.gov/) | Lluvia y temperatura | Comprobado en la fase 2b |
 | [INEI, población 2018–2026](https://cdna.www.gob.pe/en/institucion/inei/informes-publicaciones/6894980-peru-poblacion-total-proyectada-al-30-de-junio-de-cada-ano-segun-departamento-provincia-y-distrito-2018-2026) | Tasas por habitante | Presencia de ubigeo; fuente para antes de 2018 |
 | Índice ICEN | El Niño costero | Fecha real de publicación |
 | Límites distritales | Mapa y vecinos | Fuente y licencia |
@@ -159,3 +159,4 @@ flowchart LR
 |---|---|---|
 | 2026-12-19 | Versión inicial | – |
 | 2026-12-19 | 1.1: se quita el filtro de altitud; se precisan periodos, fórmula de R3 y empates | No excluir casos ni depender de una fuente de altitud. Decidido tras la fase 0 y **antes** de calcular cualquier Captura@20 |
+| 2026-12-19 | 1.2: el clima pasa de Open-Meteo a NASA POWER. Los criterios no cambian | El plan gratuito de Open-Meteo obligaría a esperar semanas |

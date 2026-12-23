@@ -1,12 +1,34 @@
-import { $, Mapa, barra, cargar, el, enumerar, fecha, leyenda, numero, suma } from "./comun.js";
+import { $, Mapa, barra, cargar, el, enReposo, enumerar, fecha, leyenda, numero, suma } from "./comun.js";
 
 // Cortes del mapa: antes de decidir y después de avanzar.
 const CORTES = { elegir: [1, 10, 50, 150], resultado: [1, 50, 200, 500] };
 
 let indice, region, partida, mapa;
-let fase = "elegir";
+let fase = "elegir", pedido = null;
 const elegidos = new Set();
 const descargas = new Map();
+const LADO = 112;   // silueta de cada departamento: se dibuja grande y la hoja de estilos la ajusta
+
+// Silueta del departamento, con sus distritos rellenos del mismo verde.
+function silueta(lienzo, region) {
+  const r = Math.min(devicePixelRatio || 1, 2), k = (LADO - 4) / Math.max(region.ancho, region.alto);
+  lienzo.width = lienzo.height = LADO * r;
+  const c = lienzo.getContext("2d");
+  c.setTransform(r * k, 0, 0, r * k, (r * (LADO - region.ancho * k)) / 2, (r * (LADO - region.alto * k)) / 2);
+  c.fillStyle = "#57b25a";
+  c.strokeStyle = "rgba(255, 255, 255, .6)";
+  c.lineWidth = 1 / (r * k);
+  c.lineJoin = "round";
+  for (const d of region.distritos) {
+    const p = new Path2D(d.trazo);
+    c.fill(p);
+    c.stroke(p);
+  }
+}
+const bajar = (id) => {
+  if (!descargas.has(id)) descargas.set(id, cargar(`partida-${id}`).catch((e) => { descargas.delete(id); throw e; }));
+  return descargas.get(id);
+};
 
 const visibles = (i) => partida.casos[i].slice(0, 8); // lo conocido con dos semanas de retraso
 const recientes = (i) => suma(visibles(i).slice(4));
@@ -21,7 +43,18 @@ function etiqueta(i) {
 
 export async function iniciar() {
   indice = (await cargar("partidas")).departamentos;
-  $("dep").replaceChildren(...indice.map((d) => new Option(d.nombre, d.id)));
+  // Los 6 departamentos a la vista, cada uno con su silueta y sus partidas.
+  $("deps").replaceChildren(...indice.map((d) => {
+    const b = el("button", "departamento", el("canvas", "silueta"),
+      el("span", "", el("b", "", d.nombre),
+        el("small", "", el("span", "", `${d.anos.length} partidas`), el("span", "sep", " · "), el("span", "", `${d.anos[0]}–${d.anos.at(-1)}`))));
+    b.type = "button";
+    b.dataset.id = d.id;
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", `${d.nombre}: ${d.anos.length} partidas, de ${d.anos[0]} a ${d.anos.at(-1)}`);
+    b.addEventListener("click", () => abrir(d.id).catch(() => {}));
+    return el("div", "dep-celda", b);
+  }));
   mapa = new Mapa("s-mapa", {
     alElegir: alternar,
     alSenalar: (i) => filas().forEach((f) => f.classList.toggle("senalado", Number(f.dataset.i) === i)),
@@ -29,7 +62,6 @@ export async function iniciar() {
       ? [`${numero(recientes(i))} casos`, `${etiqueta(i)}, últimas 4 semanas conocidas`]
       : [`${numero(partida.despues[i])} casos`, `${etiqueta(i)}, 4 semanas siguientes`]),
   });
-  $("dep").addEventListener("change", () => abrir($("dep").value));
   $("orden").addEventListener("change", pintarLista);
   $("rapido").addEventListener("change", pintarResultado);
   $("borrar").addEventListener("click", () => { elegidos.clear(); pintarEleccion(); });
@@ -40,21 +72,27 @@ export async function iniciar() {
     $("titulo").focus({ preventScroll: true });
   });
   await abrir(indice[0].id, 2023);
+  // Con la primera partida en pantalla, se bajan las demás: dan su silueta y cambiar será inmediato.
+  enReposo(() => {
+    for (const d of indice) {
+      const lienzo = $("deps").querySelector(`[data-id="${d.id}"] canvas`);
+      bajar(d.id).then((r) => silueta(lienzo, r)).catch(() => {});
+    }
+  });
 }
 
 async function abrir(id, ano) {
-  if (!descargas.has(id)) descargas.set(id, cargar(`partida-${id}`));
+  pedido = id;
   let datos;
   try {
-    datos = await descargas.get(id);
+    datos = await bajar(id);
   } catch (error) {
-    descargas.delete(id); // permite reintentar
-    $("dep").value = region?.id ?? id;
-    $("contador").textContent = "No se pudo cargar ese departamento.";
+    if (pedido === id) $("contador").textContent = "No se pudo cargar ese departamento. Vuelve a intentarlo.";
     throw error;
   }
-  if ($("dep").value !== id) return; // ya eligieron otro
+  if (pedido !== id) return; // mientras bajaba, eligieron otro
   region = datos;
+  for (const b of $("deps").querySelectorAll(".departamento")) b.setAttribute("aria-pressed", String(b.dataset.id === id));
   partida = region.momentos.find((m) => m.ano === ano) ?? region.momentos.at(-1);
   mapa.dibujar(region);
   $("partida-anos").replaceChildren(...region.momentos.map((m) => {

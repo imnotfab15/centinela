@@ -5,206 +5,302 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Centinela: decidir frente al dengue en el Perú</title>
 <meta name="description" content="26 años de dengue en el Perú, un simulador de decisiones y lo que aprendimos al comparar un modelo con una regla simple.">
-<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="preload" href="tipografia/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="datos/panorama.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="tipografia/fuentes.css">
+<link rel="stylesheet" href="estilos.css?v=26">
 </head>
 <body>
-<div class="marco">
-  <aside class="lateral">
-    <a class="marca" href="#panorama">
-      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><circle cx="16" cy="16" r="8.5"/><circle cx="16" cy="16" r="3"/></svg>
-      Centinela
+<div class="app">
+  <!-- Riel: las dos caras de Centinela -->
+  <aside class="riel">
+    <a class="riel-logo" href="#panorama" aria-label="Centinela, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10"/><circle cx="16" cy="16" r="8.5"/><circle cx="16" cy="16" r="3"/></svg>
     </a>
-    <nav aria-label="Secciones">
-      <a href="#panorama">Panorama</a>
-      <a href="#simulador">Simulador</a>
-      <a href="#hallazgos">Hallazgos</a>
-      <a href="#metodo">Método</a>
+    <nav class="riel-nav" aria-label="Partes del proyecto">
+      <a class="riel-boton" href="./" aria-current="page" title="Estudio"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-grafico"/></svg><span class="solo-lectores">Estudio</span></a>
+      <a class="riel-boton" href="maqueta/" title="Barrio en 3D"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-cubo"/></svg><span class="solo-lectores">Barrio en 3D</span></a>
     </nav>
-    <p class="aviso">Estudio con datos históricos. No es una alerta sanitaria actual.</p>
   </aside>
 
-  <main>
-    <p id="error" hidden>No se pudieron cargar los datos. Recarga la página; si la abriste como archivo, necesita un servidor local.</p>
-
-    <!-- Panorama -->
-    <section id="panorama" class="seccion" hidden>
-      <header class="encabezado">
-        <h1 tabindex="-1">26 años de dengue en el Perú</h1>
-        <p>Casos probables y confirmados, de 2000 a 2025. Elige un año para ver dónde ocurrieron.</p>
-      </header>
-      <div class="tarjetas">
-        <div class="tarjeta"><span>Casos registrados</span><b id="k-casos"></b></div>
-        <div class="tarjeta lima"><span>Distritos con algún caso</span><b id="k-distritos"></b></div>
-        <div class="tarjeta lila"><span>De todos los casos, en 2023 y 2024</span><b id="k-parte"></b></div>
-        <a class="tarjeta tinta" href="#simulador"><span>¿Dónde enviarías las brigadas?</span><b>Jugar <i aria-hidden="true">↗</i></b></a>
+  <div class="marco">
+    <header class="superior">
+      <p class="miga"><span>Centinela</span><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-der"/></svg><b id="miga-actual">Panorama</b></p>
+      <nav class="pestanas" aria-label="Secciones">
+        <a href="#panorama"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-mapa"/></svg>Panorama</a>
+        <a href="#simulador"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-mira"/></svg>Simulador</a>
+        <a href="#hallazgos"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-idea"/></svg>Hallazgos</a>
+        <a href="#metodo"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-matraz"/></svg>Método</a>
+      </nav>
+      <div class="superior-fin">
+        <p class="aviso"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-info"/></svg><span>Datos históricos, no es una alerta</span></p>
+        <a class="boton-oscuro" id="cta" href="#simulador"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-mira"/></svg><span>Jugar el simulador</span></a>
       </div>
-      <div class="rejilla">
-        <div class="panel">
+    </header>
+
+    <main>
+      <p id="error" class="vidrio" hidden>No se pudieron cargar los datos. Recarga la página; si la abriste como archivo, necesita un servidor local.</p>
+
+      <!-- Panorama -->
+      <section id="panorama" class="seccion" hidden>
+        <div class="heroe">
+          <div class="heroe-lado">
+            <ul class="etiquetas">
+              <li>Ministerio de Salud</li>
+              <li class="verde"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-pulso"/></svg>Dengue</li>
+              <li>2000–2025</li>
+            </ul>
+            <h1 tabindex="-1">26 años de dengue en el Perú</h1>
+            <p class="bajada">Casos probables y confirmados. Elige un año para ver dónde ocurrieron.</p>
+            <div class="nivel">
+              <div class="paso">
+                <button type="button" class="boton-redondo" id="ano-menos" aria-label="Año anterior"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-izq"/></svg></button>
+                <output id="ano" aria-live="polite">2023</output>
+                <button type="button" class="boton-redondo" id="ano-mas" aria-label="Año siguiente"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-der"/></svg></button>
+              </div>
+              <span class="segmentos" id="segmentos" aria-hidden="true"></span>
+            </div>
+            <div class="medida">
+              <svg id="escala" class="escala" aria-hidden="true"></svg>
+              <div class="medida-texto">
+                <p class="etiqueta">Casos en <span id="ano-etiqueta">2023</span> <span class="delta" id="ano-delta"></span></p>
+                <p class="cifra-heroe"><b id="ano-total"><span class="raya grande"></span></b></p>
+                <p class="nota" id="ano-promedio"></p>
+              </div>
+            </div>
+            <div class="vidrio tarjeta-anos">
+              <div class="panel-cabeza"><h2>Casos por año</h2><span class="pie">2000–2025</span></div>
+              <div class="anos" id="anos"></div>
+            </div>
+          </div>
+
+          <div class="heroe-centro">
+            <div class="lienzo-mapa" id="lienzo-mapa">
+              <svg id="p-mapa" class="mapa" role="img" aria-label="Mapa del Perú con los casos de dengue por distrito"></svg>
+              <svg class="mapa-guias" id="mapa-guias" aria-hidden="true"></svg>
+              <div class="mapa-chips" id="mapa-chips"></div>
+            </div>
+            <div class="vidrio pastilla-nota">
+              <div class="leyenda" id="p-leyenda"></div>
+            </div>
+            <p class="nota centrada" id="p-nota"></p>
+          </div>
+
+          <div class="heroe-lado">
+            <div class="vidrio tarjeta">
+              <div class="panel-cabeza"><h2 class="con-icono"><span class="sello-icono"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-capas"/></svg></span><span id="anillos-titulo">Así fue 2023</span></h2></div>
+              <div class="anillos" id="anillos"><div class="anillo esqueleto"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="pista" cx="42" cy="42" r="36"/></svg><p><span class="raya"></span></p></div><div class="anillo esqueleto"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="pista" cx="42" cy="42" r="36"/></svg><p><span class="raya"></span></p></div><div class="anillo esqueleto"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="pista" cx="42" cy="42" r="36"/></svg><p><span class="raya"></span></p></div></div>
+            </div>
+            <div class="vidrio tarjeta">
+              <div class="panel-cabeza"><h2 id="dep-titulo">Departamentos con más casos en 2023</h2></div>
+              <ol class="ranking" id="ranking"><li class="esqueleto"><span class="raya"></span><span class="carril"></span></li><li class="esqueleto"><span class="raya"></span><span class="carril"></span></li><li class="esqueleto"><span class="raya"></span><span class="carril"></span></li><li class="esqueleto"><span class="raya"></span><span class="carril"></span></li><li class="esqueleto"><span class="raya"></span><span class="carril"></span></li></ol>
+            </div>
+            <div class="vidrio tarjeta">
+              <div class="panel-cabeza"><h2>En 26 años</h2><span class="pastilla-verde"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-check"/></svg>Datos abiertos</span></div>
+              <dl class="cuadricula">
+                <div><dt>Casos registrados</dt><dd id="k-casos"><span class="raya"></span></dd></div>
+                <div><dt>Distritos con algún caso</dt><dd id="k-distritos"><span class="raya"></span></dd></div>
+                <div><dt>En 2023 y 2024</dt><dd id="k-parte"><span class="raya"></span></dd></div>
+                <div><dt>Año con más casos</dt><dd id="k-pico"><span class="raya"></span></dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="fila-anos">
+          <div class="fila-cabeza">
+            <h2>Años para comparar</h2>
+            <span class="etiqueta-gris"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-calendario"/></svg>4 años</span>
+          </div>
+          <div class="tarjetas-ano" id="tarjetas-ano"><div class="vidrio tarjeta-ano esqueleto" aria-hidden="true"><span class="texto"><span class="raya"></span><span class="raya grande"></span><span class="raya"></span></span><span class="miniatura"></span></div><div class="vidrio tarjeta-ano esqueleto" aria-hidden="true"><span class="texto"><span class="raya"></span><span class="raya grande"></span><span class="raya"></span></span><span class="miniatura"></span></div><div class="vidrio tarjeta-ano esqueleto" aria-hidden="true"><span class="texto"><span class="raya"></span><span class="raya grande"></span><span class="raya"></span></span><span class="miniatura"></span></div><div class="vidrio tarjeta-ano esqueleto" aria-hidden="true"><span class="texto"><span class="raya"></span><span class="raya grande"></span><span class="raya"></span></span><span class="miniatura"></span></div></div>
+        </div>
+      </section>
+
+      <!-- Simulador -->
+      <section id="simulador" class="seccion" hidden>
+        <div class="heroe heroe-juego">
+          <div class="heroe-lado">
+            <ul class="etiquetas"><li class="verde" id="fecha"></li></ul>
+            <h1 id="titulo" tabindex="-1"></h1>
+            <p class="bajada" id="bajada"></p>
+            <div class="vidrio tarjeta filtros">
+              <div class="grupo" role="group" aria-labelledby="deps-nombre"><p class="etiqueta" id="deps-nombre">Departamento</p><div id="deps" class="departamentos"></div></div>
+              <fieldset class="campo"><legend class="etiqueta">Año de la partida</legend><div id="partida-anos" class="pastillas"></div></fieldset>
+              <p class="nota">Los eligió una regla fija, para no escoger las partidas que más nos convienen: son los 6 departamentos con más casos entre los que tienen más de 40 distritos, para que elegir 10 sea una decisión de verdad.</p>
+            </div>
+          </div>
+
+          <div class="heroe-centro">
+            <h2 class="titulo-mapa" id="mapa-titulo"></h2>
+            <div class="lienzo-mapa juego">
+              <svg id="s-mapa" class="mapa" role="img" aria-labelledby="mapa-titulo mapa-ayuda"></svg>
+              <p id="mapa-ayuda" class="solo-lectores">Para elegir distritos con el teclado, usa la lista «Distritos», a la derecha del mapa.</p>
+            </div>
+            <div class="vidrio pastilla-nota"><div class="leyenda" id="s-leyenda"></div></div>
+            <div class="accion vidrio">
+              <p id="contador" aria-live="polite"></p>
+              <button type="button" id="borrar" class="boton-suave">Borrar</button>
+              <button type="button" id="avanzar" class="boton-oscuro" aria-describedby="contador"></button>
+            </div>
+          </div>
+
+          <div class="heroe-lado">
+            <div class="vidrio tarjeta" id="panel-elegir">
+              <div class="panel-cabeza">
+                <h2>Distritos</h2>
+                <label class="campo-linea"><span class="etiqueta">Ordenar</span><select id="orden">
+                  <option value="nombre">Nombre</option>
+                  <option value="casos">Casos recientes</option>
+                  <option value="alza">Mayor aumento</option>
+                </select></label>
+              </div>
+              <p class="nota">Cada barra es una semana. En verde oscuro, las 4 más recientes, que suman el número de la derecha. Las alturas están suavizadas para que se vean los distritos pequeños.</p>
+              <ul id="lista" aria-label="Distritos: elige 10"></ul>
+            </div>
+            <div class="columna" id="panel-resultado" hidden>
+              <div class="vidrio tarjeta resaltada">
+                <div class="cifra"><b id="cifra"></b><p id="cifra-texto"></p></div>
+                <p id="veredicto"></p>
+              </div>
+              <div class="vidrio tarjeta">
+                <h2>Porcentaje de casos captados</h2>
+                <div id="barras" class="barras"></div>
+                <label class="interruptor">
+                  <input type="checkbox" id="rapido" role="switch">
+                  <span>¿Y si los datos hubieran llegado una semana antes?</span>
+                </label>
+                <p id="rapido-texto" aria-live="polite"></p>
+                <details>
+                  <summary>Ver los distritos</summary>
+                  <div class="tabla"><table>
+                    <thead><tr><th scope="col">Distrito</th><th scope="col">Casos</th><th scope="col">Tú</th><th scope="col">Regla</th></tr></thead>
+                    <tbody id="filas"></tbody>
+                  </table></div>
+                </details>
+                <p class="nota">Una partida es un ejemplo, no una prueba. <a href="#hallazgos">Mira los 10 años del estudio</a>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hallazgos -->
+      <section id="hallazgos" class="seccion" hidden>
+        <div class="cabeza-seccion">
+          <div class="cabeza-texto">
+            <ul class="etiquetas"><li class="verde"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-idea"/></svg>Resultado del estudio</li><li>130 decisiones en 10 años</li></ul>
+            <h1 tabindex="-1">Recibir los datos una semana antes ayudó tanto o más que un modelo</h1>
+            <p class="bajada">Repetimos la decisión 130 veces en 10 años: elegir 20 distritos en todo el país y contar cuántos de los casos siguientes ocurrieron ahí.</p>
+          </div>
+          <div class="tarjetas tres">
+            <div class="vidrio tarjeta-dato serie-a"><span class="etiqueta">Datos una semana antes, con la regla simple</span><b id="h-rapida"></b><small>puntos de mejora, en desarrollo</small></div>
+            <div class="vidrio tarjeta-dato serie-b"><span class="etiqueta">Mejor modelo, con clima y vecinos</span><b id="h-modelo"></b><small>puntos de mejora, en desarrollo</small></div>
+            <div class="vidrio tarjeta-dato"><span class="etiqueta">Meta fijada para adoptar el modelo</span><b>+3.0</b><small>No se alcanzó. Usamos la regla simple.</small></div>
+          </div>
+        </div>
+        <div class="vidrio tarjeta">
           <div class="panel-cabeza">
-            <h2>Casos por distrito</h2>
-            <div class="paso"><button type="button" id="ano-menos" aria-label="Año anterior">‹</button><output id="ano" aria-live="polite"></output><button type="button" id="ano-mas" aria-label="Año siguiente">›</button></div>
+            <h2>Puntos ganados sobre la regla simple, por año</h2>
+            <div class="leyenda"><span><i style="background:var(--dato-a)"></i>Datos una semana antes</span><span><i style="background:var(--dato-b)"></i>Mejor modelo</span></div>
           </div>
-          <div class="leyenda" id="p-leyenda"></div>
-          <svg id="p-mapa" class="mapa" role="img" aria-label="Mapa del Perú con los casos de dengue por distrito"></svg>
-          <p class="nota" id="p-nota"></p>
+          <div class="desliza"><svg id="h-grafico" role="img" aria-label="Puntos ganados sobre la regla simple por año. Los valores están en la tabla siguiente."></svg></div>
+          <p id="h-resumen"></p>
+          <details>
+            <summary>Ver la tabla</summary>
+            <div class="tabla"><table>
+              <thead><tr><th scope="col">Año</th><th scope="col">Regla simple</th><th scope="col">Modelo</th><th scope="col">Datos una semana antes</th><th scope="col">Elección perfecta</th></tr></thead>
+              <tbody id="h-filas"></tbody>
+            </table></div>
+            <p class="nota">Porcentaje de los casos del país que ocurrieron en los 20 distritos elegidos.</p>
+          </details>
         </div>
-        <div class="columna">
-          <div class="panel">
-            <div class="panel-cabeza"><h2>Casos por año</h2><b id="ano-total"></b></div>
-            <div class="anos" id="anos"></div>
-            <p class="nota">De 2000 a 2007 la mayoría de registros eran probables; desde 2009, la mayoría son confirmados. Compara con cuidado los años antiguos.</p>
+        <div class="rejilla iguales">
+          <div class="vidrio tarjeta">
+            <h2 class="con-icono"><span class="sello-icono"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-check"/></svg></span>La regla simple</h2>
+            <p>Elegir los distritos con más casos en las últimas 4 semanas conocidas. Cabe en una línea y captó el <b id="h-regla"></b> de los casos en los años de desarrollo. La elección perfecta, que conoce el futuro, llegó al <b id="h-ideal"></b>.</p>
           </div>
-          <div class="panel">
-            <h2 id="dep-titulo"></h2>
-            <ol class="ranking" id="ranking"></ol>
+          <div class="vidrio tarjeta">
+            <h2 class="con-icono"><span class="sello-icono"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-capas"/></svg></span>El modelo</h2>
+            <p>Probamos 12 combinaciones de modelos y datos. Añadir distritos vecinos, clima y El Niño no mejoró con claridad. El mejor modelo ganó en 2024 y perdió en 2025, la prueba final, así que no lo adoptamos.</p>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Simulador -->
-    <section id="simulador" class="seccion" hidden>
-      <header class="encabezado">
-        <p class="fecha" id="fecha"></p>
-        <h1 id="titulo" tabindex="-1"></h1>
-        <p id="bajada"></p>
-      </header>
-      <div class="filtros">
-        <label>Departamento <select id="dep"></select></label>
-        <fieldset><legend>Año</legend><div id="partida-anos" class="pastillas"></div></fieldset>
-      </div>
-      <div class="rejilla">
-        <div class="panel">
-          <h2 id="mapa-titulo"></h2>
-          <div class="leyenda" id="s-leyenda"></div>
-          <svg id="s-mapa" class="mapa" role="img" aria-labelledby="mapa-titulo"></svg>
-        </div>
-        <div class="panel" id="panel-elegir">
-          <div class="panel-cabeza">
-            <h2>Distritos</h2>
-            <label>Ordenar <select id="orden">
-              <option value="nombre">Nombre</option>
-              <option value="casos">Casos recientes</option>
-              <option value="alza">Mayor aumento</option>
-            </select></label>
+      <!-- Método -->
+      <section id="metodo" class="seccion" hidden>
+        <div class="cabeza-seccion">
+          <div class="cabeza-texto">
+            <ul class="etiquetas"><li class="verde"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#i-matraz"/></svg>Cómo se hizo</li><li>5 etapas</li></ul>
+            <h1 tabindex="-1">Primero las reglas, después los datos</h1>
+            <p class="bajada">Fijamos cómo mediríamos el éxito antes de descargar el archivo, para no acomodar la meta al resultado.</p>
           </div>
-          <p class="nota">Cada barra es una semana. En naranja, las 4 más recientes, que suman el número de la derecha. Las alturas están suavizadas para que se vean los distritos pequeños.</p>
-          <ul id="lista"></ul>
-        </div>
-        <div class="columna" id="panel-resultado" hidden>
-          <div class="panel lima">
-            <div class="cifra"><b id="cifra"></b><p id="cifra-texto"></p></div>
-            <p id="veredicto"></p>
-          </div>
-          <div class="panel">
-            <h2>Porcentaje de casos captados</h2>
-            <div id="barras" class="barras"></div>
-            <label class="interruptor">
-              <input type="checkbox" id="rapido" role="switch">
-              <span>¿Y si los datos hubieran llegado una semana antes?</span>
-            </label>
-            <p id="rapido-texto" aria-live="polite"></p>
-            <details>
-              <summary>Ver los distritos</summary>
-              <div class="tabla"><table>
-                <thead><tr><th scope="col">Distrito</th><th scope="col">Casos</th><th scope="col">Tú</th><th scope="col">Regla</th></tr></thead>
-                <tbody id="filas"></tbody>
-              </table></div>
-            </details>
-            <p class="nota">Una partida es un ejemplo, no una prueba. <a href="#hallazgos">Mira los 10 años del estudio</a>.</p>
+          <div class="tarjetas cuatro">
+            <div class="vidrio tarjeta-dato"><span class="etiqueta">Registros revisados</span><b>1,065,274</b><small>Ninguno borrado: las filas repetidas coincidían con el azar.</small></div>
+            <div class="vidrio tarjeta-dato"><span class="etiqueta">Decisiones repetidas</span><b>130</b><small>Las mismas reglas, de 2016 a 2025.</small></div>
+            <div class="vidrio tarjeta-dato"><span class="etiqueta">Meta para el modelo</span><b>+3.0</b><small>Puntos, fijados antes de ver los datos.</small></div>
+            <div class="vidrio tarjeta-dato"><span class="etiqueta">Fuentes abiertas</span><b>4</b><small>Minsa, IGN, NASA e IGP. Están abajo.</small></div>
           </div>
         </div>
-      </div>
-      <div class="accion">
-        <p id="contador" aria-live="polite"></p>
-        <button type="button" id="borrar" class="secundario">Borrar</button>
-        <button type="button" id="avanzar"></button>
-      </div>
-    </section>
-
-    <!-- Hallazgos -->
-    <section id="hallazgos" class="seccion" hidden>
-      <header class="encabezado">
-        <h1 tabindex="-1">Recibir los datos una semana antes ayudó tanto o más que un modelo</h1>
-        <p>Repetimos la decisión 130 veces en 10 años: elegir 20 distritos en todo el país y contar cuántos de los casos siguientes ocurrieron ahí.</p>
-      </header>
-      <div class="tarjetas tres">
-        <div class="tarjeta lima"><span>Datos una semana antes, con la regla simple</span><b id="h-rapida"></b><small>puntos de mejora, en desarrollo</small></div>
-        <div class="tarjeta lila"><span>Mejor modelo, con clima y vecinos</span><b id="h-modelo"></b><small>puntos de mejora, en desarrollo</small></div>
-        <div class="tarjeta"><span>Meta fijada para adoptar el modelo</span><b>+3.0</b><small>No se alcanzó. Usamos la regla simple.</small></div>
-      </div>
-      <div class="panel">
-        <h2>Puntos ganados sobre la regla simple, por año</h2>
-        <div class="leyenda"><span><i style="background:var(--lima-fuerte)"></i>Datos una semana antes</span><span><i style="background:var(--lila-fuerte)"></i>Mejor modelo</span></div>
-        <div class="desliza"><svg id="h-grafico" role="img" aria-label="Puntos ganados sobre la regla simple por año. Los valores están en la tabla siguiente."></svg></div>
-        <p id="h-resumen"></p>
-        <details>
-          <summary>Ver la tabla</summary>
+        <ol class="etapas">
+          <li class="vidrio tarjeta"><span class="numero-etapa">1</span><h2>Diseño</h2><p>Métrica, años de prueba y meta de +3 puntos, por escrito.</p></li>
+          <li class="vidrio tarjeta"><span class="numero-etapa">2</span><h2>Datos</h2><p>Revisamos 1,065,274 registros. Las filas repetidas coincidían con el azar, así que no borramos ninguna.</p></li>
+          <li class="vidrio tarjeta"><span class="numero-etapa">3</span><h2>Regla simple</h2><p>Medimos primero lo fácil, para saber si había margen para un modelo.</p></li>
+          <li class="vidrio tarjeta"><span class="numero-etapa">4</span><h2>Modelos</h2><p>Cada modelo aprendió solo del pasado. Pruebas automáticas revisan que no vea el futuro.</p></li>
+          <li class="vidrio tarjeta resaltada"><span class="numero-etapa">5</span><h2>Prueba final</h2><p>2024 y 2025 se abrieron una sola vez, con todo congelado.</p></li>
+        </ol>
+        <div class="rejilla iguales">
+          <div class="vidrio tarjeta">
+            <h2>Lo que este estudio no dice</h2>
+            <ul class="puntos">
+              <li><b>Captar casos no es evitarlos.</b> No medimos el efecto de una brigada.</li>
+              <li><b>El retraso es un supuesto.</b> Usamos dos semanas, y las cifras históricas ya están corregidas.</li>
+              <li><b>Contar casos favorece a los distritos grandes.</b> Uno pequeño puede tener más riesgo por habitante.</li>
+              <li><b>Un cero puede ser falta de reporte.</b> El archivo no permite distinguirlo.</li>
+            </ul>
+          </div>
+          <div class="vidrio tarjeta">
+            <h2>Cómo se eligieron las partidas</h2>
+            <p>Los seis departamentos con más casos entre los que tienen más de 40 distritos. Siempre la misma fecha, fines de marzo, de 2016 a 2025, si hubo al menos 500 casos en las 4 semanas siguientes.</p>
+            <p>En el simulador eliges 10 distritos de un departamento. En el estudio son 20 de todo el país.</p>
+          </div>
+        </div>
+        <div class="vidrio tarjeta">
+          <h2>Fuentes</h2>
           <div class="tabla"><table>
-            <thead><tr><th scope="col">Año</th><th scope="col">Regla simple</th><th scope="col">Modelo</th><th scope="col">Datos una semana antes</th><th scope="col">Elección perfecta</th></tr></thead>
-            <tbody id="h-filas"></tbody>
+            <thead><tr><th scope="col">Dato</th><th scope="col">Fuente</th></tr></thead>
+            <tbody>
+              <tr><td>Casos de dengue</td><td><a href="https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue">Ministerio de Salud del Perú</a></td></tr>
+              <tr><td>Límites de distritos</td><td><a href="https://data.humdata.org/dataset/cod-ab-per">Instituto Geográfico Nacional, vía HDX</a> (CC BY-IGO), simplificados</td></tr>
+              <tr><td>Lluvia y temperatura</td><td><a href="https://power.larc.nasa.gov/">NASA POWER</a></td></tr>
+              <tr><td>El Niño costero</td><td><a href="http://met.igp.gob.pe/datos/ICEN.txt">Instituto Geofísico del Perú</a></td></tr>
+            </tbody>
           </table></div>
-          <p class="nota">Porcentaje de los casos del país que ocurrieron en los 20 distritos elegidos.</p>
-        </details>
-      </div>
-      <div class="rejilla iguales">
-        <div class="panel">
-          <h2>La regla simple</h2>
-          <p>Elegir los distritos con más casos en las últimas 4 semanas conocidas. Cabe en una línea y captó el <b id="h-regla"></b> de los casos en los años de desarrollo. La elección perfecta, que conoce el futuro, llegó al <b id="h-ideal"></b>.</p>
         </div>
-        <div class="panel">
-          <h2>El modelo</h2>
-          <p>Probamos 12 combinaciones de modelos y datos. Añadir distritos vecinos, clima y El Niño no mejoró con claridad. El mejor modelo ganó en 2024 y perdió en 2025, la prueba final, así que no lo adoptamos.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Método -->
-    <section id="metodo" class="seccion" hidden>
-      <header class="encabezado">
-        <h1 tabindex="-1">Primero las reglas, después los datos</h1>
-        <p>Fijamos cómo mediríamos el éxito antes de descargar el archivo, para no acomodar la meta al resultado.</p>
-      </header>
-      <ol class="etapas">
-        <li class="tarjeta"><span>1. Diseño</span><p>Métrica, años de prueba y meta de +3 puntos, por escrito.</p></li>
-        <li class="tarjeta"><span>2. Datos</span><p>Revisamos 1,065,274 registros. Las filas repetidas coincidían con el azar, así que no borramos ninguna.</p></li>
-        <li class="tarjeta lila"><span>3. Regla simple</span><p>Medimos primero lo fácil, para saber si había margen para un modelo.</p></li>
-        <li class="tarjeta lila"><span>4. Modelos</span><p>Cada modelo aprendió solo del pasado. Pruebas automáticas revisan que no vea el futuro.</p></li>
-        <li class="tarjeta lima"><span>5. Prueba final</span><p>2024 y 2025 se abrieron una sola vez, con todo congelado.</p></li>
-      </ol>
-      <div class="rejilla iguales">
-        <div class="panel">
-          <h2>Lo que este estudio no dice</h2>
-          <ul class="puntos">
-            <li><b>Captar casos no es evitarlos.</b> No medimos el efecto de una brigada.</li>
-            <li><b>El retraso es un supuesto.</b> Usamos dos semanas, y las cifras históricas ya están corregidas.</li>
-            <li><b>Contar casos favorece a los distritos grandes.</b> Uno pequeño puede tener más riesgo por habitante.</li>
-            <li><b>Un cero puede ser falta de reporte.</b> El archivo no permite distinguirlo.</li>
-          </ul>
-        </div>
-        <div class="panel">
-          <h2>Cómo se eligieron las partidas</h2>
-          <p>Los seis departamentos con más casos entre los que tienen más de 40 distritos. Siempre la misma fecha, fines de marzo, de 2016 a 2025, si hubo al menos 500 casos en las 4 semanas siguientes.</p>
-          <p>En el simulador eliges 10 distritos de un departamento. En el estudio son 20 de todo el país.</p>
-        </div>
-      </div>
-      <div class="panel">
-        <h2>Fuentes</h2>
-        <div class="tabla"><table>
-          <thead><tr><th scope="col">Dato</th><th scope="col">Fuente</th></tr></thead>
-          <tbody>
-            <tr><td>Casos de dengue</td><td><a href="https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue">Ministerio de Salud del Perú</a></td></tr>
-            <tr><td>Límites de distritos</td><td><a href="https://data.humdata.org/dataset/cod-ab-per">Instituto Geográfico Nacional, vía HDX</a> (CC BY-IGO), simplificados</td></tr>
-            <tr><td>Lluvia y temperatura</td><td><a href="https://power.larc.nasa.gov/">NASA POWER</a></td></tr>
-            <tr><td>El Niño costero</td><td><a href="http://met.igp.gob.pe/datos/ICEN.txt">Instituto Geofísico del Perú</a></td></tr>
-          </tbody>
-        </table></div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 </div>
 <div id="globo" hidden></div>
 <noscript>Esta página necesita JavaScript.</noscript>
-<script type="module" src="js/app.js?v=5"></script>
+<!-- Cada módulo lleva su versión: al cambiar uno, sube su ?v= aquí. Sin esto, el navegador puede mezclar
+     archivos nuevos con copias viejas guardadas y la página queda en blanco. -->
+<script type="importmap">
+{
+  "imports": {
+    "./js/comun.js": "./js/comun.js?v=21",
+    "./js/panorama.js": "./js/panorama.js?v=21",
+    "./js/simulador.js": "./js/simulador.js?v=21",
+    "./js/hallazgos.js": "./js/hallazgos.js?v=21"
+  }
+}
+</script>
+<script>
+  // Si el código no llega a arrancar (un archivo que falta o que no se pudo leer), se avisa en vez de dejar la página vacía.
+  addEventListener("error", (e) => {
+    if (document.documentElement.dataset.arranco) return;
+    if (e.target instanceof HTMLScriptElement || /\/js\//.test(e.filename || "")) document.getElementById("error").hidden = false;
+  }, true);
+</script>
+<script type="module" src="js/app.js?v=21"></script>
 </body>
 </html>

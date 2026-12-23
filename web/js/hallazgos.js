@@ -34,7 +34,7 @@ function grafico(anos) {
   );
   anos.forEach((a, i) => {
     const centro = (i + 0.5) * paso;
-    [["rapida", "lima", "Datos una semana antes", -grueso - 1], ["modelo", "lila", "Mejor modelo", 1]].forEach(([clave, color, nombre, dx]) => {
+    [["rapida", "dato-a", "Datos una semana antes", -grueso - 1], ["modelo", "dato-b", "Mejor modelo", 1]].forEach(([clave, color, nombre, dx]) => {
       const v = a[clave] - a.regla;
       const x = centro + dx;
       const largo = Math.max(1.5, Math.abs(y(v) - y(0)));
@@ -44,7 +44,7 @@ function grafico(anos) {
       raiz.append(
         svg("path", {
           d: `M${x},${base}V${punta + s * r}Q${x},${punta} ${x + r},${punta}H${x + grueso - r}Q${x + grueso},${punta} ${x + grueso},${punta + s * r}V${base}Z`,
-          style: `fill: var(--${color}-fuerte)`,
+          style: `fill: var(--${color})`,
         }),
         svg("text", { class: "valor", x: x + grueso / 2, y: v >= 0 ? punta - 5 : punta + 14, "text-anchor": "middle" }, signo(v)),
       );

@@ -9,11 +9,20 @@ export const fecha = (iso, conAno = false) =>
     day: "numeric", month: "long", ...(conAno && { year: "numeric" }),
   });
 
-export async function cargar(nombre) {
-  const r = await fetch(`datos/${nombre}.json`);
-  if (!r.ok) throw new Error(`${nombre}: HTTP ${r.status}`);
-  return r.json();
+// Cada archivo se pide una sola vez: así se puede adelantar la descarga de la sección siguiente.
+const descargas = new Map();
+export function cargar(nombre) {
+  if (!descargas.has(nombre)) {
+    descargas.set(nombre, fetch(`datos/${nombre}.json`)
+      .then((r) => { if (!r.ok) throw new Error(`${nombre}: HTTP ${r.status}`); return r.json(); })
+      .catch((error) => { descargas.delete(nombre); throw error; }));
+  }
+  return descargas.get(nombre);
 }
+
+// Trabajo que puede esperar a que la página esté quieta.
+export const enReposo = (tarea) =>
+  ("requestIdleCallback" in window ? requestIdleCallback(tarea, { timeout: 1500 }) : setTimeout(tarea, 300));
 
 export function el(etiqueta, clase, ...contenido) {
   const e = document.createElement(etiqueta);

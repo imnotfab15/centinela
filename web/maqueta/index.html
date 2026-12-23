@@ -3,77 +3,179 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maqueta del simulador · Centinela</title>
-<link rel="stylesheet" href="estilos.css?v=1">
+<title>Barrio en 3D · Centinela</title>
+<link rel="preload" href="../tipografia/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="barrio.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="../tipografia/fuentes.css">
+<link rel="stylesheet" href="../estilos.css?v=26">
+<link rel="stylesheet" href="estilos.css?v=28">
 </head>
 <body>
-<main class="escena">
-  <canvas id="lienzo" aria-label="Vista del barrio de Pueblo Nuevo, Chincha, con sus casas y calles reales."></canvas>
-
-  <div class="capa">
-    <section class="tarjeta cabecera">
-      <p class="lugar">Pueblo Nuevo <span>Chincha, Ica</span></p>
-      <p class="fecha">Semana 14 · abril de 2024</p>
-      <p class="cifra"><b>153</b> personas con dengue</p>
-      <p class="dato">De 1 406 en todo el distrito ese año</p>
-    </section>
-
-    <nav class="escalas" aria-label="Escala">
-      <button type="button">País</button>
-      <button type="button" aria-current="true">Ciudad</button>
-      <button type="button">Casa</button>
+<div class="app">
+  <aside class="riel">
+    <a class="riel-logo" href="../#panorama" aria-label="Centinela, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10"/><circle cx="16" cy="16" r="8.5"/><circle cx="16" cy="16" r="3"/></svg>
+    </a>
+    <nav class="riel-nav" aria-label="Partes del proyecto">
+      <a class="riel-boton" href="../" title="Estudio"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-grafico"/></svg><span class="solo-lectores">Estudio</span></a>
+      <a class="riel-boton" href="./" aria-current="page" title="Barrio en 3D"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-cubo"/></svg><span class="solo-lectores">Barrio en 3D</span></a>
     </nav>
+  </aside>
 
-    <section class="tarjeta brigadas">
-      <header>
-        <h2>Tus brigadas</h2>
-        <p class="turnos">3 de 8 esta semana</p>
-      </header>
-      <button type="button" class="accion lima">
-        <span class="icono" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 3c3.6 4.1 5.4 7 5.4 9.1A5.4 5.4 0 0 1 12 17.5a5.4 5.4 0 0 1-5.4-5.4C6.6 10 8.4 7.1 12 3Z"/><path d="M4 20.5h16"/></svg>
-        </span>
-        <span class="texto"><b>Eliminar criaderos</b><i>Voltea el agua guardada</i></span>
-        <span class="turno">1 turno</span>
-      </button>
-      <button type="button" class="accion lila">
-        <span class="icono" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>
-        </span>
-        <span class="texto"><b>Larvicida</b><i>Trata el agua que no se puede botar</i></span>
-        <span class="turno">2 turnos</span>
-      </button>
-      <button type="button" class="accion naranja">
-        <span class="icono" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 4h4v5H9zM9 9h4l5 4v7H4v-7l5-4Z"/><path d="M19 6h2M19 10h2"/></svg>
-        </span>
-        <span class="texto"><b>Fumigar</b><i>Mata adultos, vuelven en un mes</i></span>
-        <span class="turno">3 turnos</span>
-      </button>
-    </section>
+  <div class="marco">
+    <header class="superior">
+      <p class="miga"><span>Centinela</span><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-der"/></svg><span>Barrio en 3D</span><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-der"/></svg><b>Pueblo Nuevo</b></p>
+      <div class="pestanas" role="group" aria-label="Qué mostrar en el barrio">
+        <button type="button" data-capa="todo" aria-pressed="true"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-capas"/></svg>Resumen</button>
+        <button type="button" data-capa="casos" aria-pressed="false"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-pulso"/></svg>Casos</button>
+        <button type="button" data-capa="criaderos" aria-pressed="false"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-gota"/></svg>Criaderos</button>
+        <button type="button" data-capa="brigadas" aria-pressed="false"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-escudo"/></svg>Brigadas</button>
+      </div>
+      <div class="superior-fin">
+        <p class="aviso" id="aviso" aria-live="polite"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-info"/></svg><span>Maqueta: cifras de ejemplo</span></p>
+        <button type="button" class="boton-oscuro" id="avanzar"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-calendario"/></svg><span>Avanzar una semana</span></button>
+      </div>
+    </header>
 
-    <section class="tarjeta casa" id="ficha">
-      <p class="titulo">Calle Mateo Pumacahua 406</p>
-      <ul>
-        <li><span class="punto agua"></span>2 recipientes con larvas</li>
-        <li><span class="punto enfermo"></span>1 persona con dengue</li>
-        <li><span class="punto sano"></span>5 vecinos sin contagiar</li>
-      </ul>
-      <p class="pie">Clic en cualquier casa</p>
-    </section>
+    <main>
+      <div class="heroe">
+        <div class="heroe-lado">
+          <ul class="etiquetas">
+            <li><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-pin"/></svg>Chincha, Ica · 2024</li>
+            <li class="verde"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-pulso"/></svg>Brote activo</li>
+          </ul>
+          <h1>Pueblo Nuevo</h1>
+          <p class="bajada">Los casos siguen subiendo, pero más lento que hace dos semanas. El calor de marzo acortó el ciclo del mosquito.</p>
+          <div class="nivel nivel-texto"><span class="semana">Semana 14 · abril</span><span class="segmentos" id="segmentos" aria-hidden="true"></span></div>
+          <div class="medida">
+            <svg id="escala" class="escala" aria-hidden="true"></svg>
+            <div class="medida-texto">
+              <p class="etiqueta">Personas con dengue <span class="delta sube">+8 % en la semana</span></p>
+              <p class="cifra-heroe"><b>153</b></p>
+              <p class="nota">El doble del promedio semanal.</p>
+            </div>
+          </div>
+          <div class="vidrio tarjeta-anos">
+            <div class="panel-cabeza"><h2>Casos por semana</h2><span class="pie">Semanas 1 a 14</span></div>
+            <div class="semanas" id="semanas" role="img" aria-label="Casos por semana: de 4 en la semana 1 a 153 en la semana 14."></div>
+          </div>
+        </div>
 
-    <section class="tarjeta curva">
-      <header>
-        <h2>Casos por semana</h2>
-        <p class="leyenda"><span class="marca real"></span>Lo que pasó <span class="marca tuya"></span>Tu partida</p>
-      </header>
-      <svg viewBox="0 0 260 72" preserveAspectRatio="none" aria-label="Curva de casos: la partida va por debajo de lo que pasó."><g id="curvas"></g></svg>
-      <p class="pie"><b>86 casos menos</b> que en la realidad</p>
-    </section>
+        <div class="heroe-centro">
+          <div class="escena" id="escena">
+            <canvas id="lienzo" tabindex="0" role="img" aria-label="Barrio de Pueblo Nuevo en 3D, con sus casas y calles reales, y marcas de casas con caso, criaderos y zonas ya controladas." aria-describedby="ayuda-escena"></canvas>
+            <p id="ayuda-escena" class="solo-lectores">Con el teclado: flechas para moverte, más y menos para acercar o alejar, cero para ver el barrio entero.</p>
+            <svg class="guias" id="guias" aria-hidden="true"></svg>
+            <div id="chips" class="chips"></div>
+            <div id="puntero" class="chip" hidden aria-hidden="true"><span class="sello lima"></span><span><b></b><i></i></span></div>
+            <!-- La cámara: punto de vista, giro, zoom y pantalla completa -->
+            <div class="controles-escena" id="controles" role="group" aria-label="Cámara del barrio">
+              <div class="vistas" role="group" aria-label="Punto de vista">
+                <button type="button" data-vista="frente" aria-pressed="true">De frente</button>
+                <button type="button" data-vista="diagonal" aria-pressed="false">En diagonal</button>
+                <button type="button" data-vista="arriba" aria-pressed="false">Desde arriba</button>
+              </div>
+              <span class="divisor" aria-hidden="true"></span>
+              <button type="button" class="boton-redondo" data-girar="-1" aria-label="Girar el barrio a la izquierda" title="Girar a la izquierda"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-girar-izq"/></svg></button>
+              <button type="button" class="boton-redondo" data-girar="1" aria-label="Girar el barrio a la derecha" title="Girar a la derecha"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-girar-der"/></svg></button>
+              <span class="divisor" aria-hidden="true"></span>
+              <button type="button" class="boton-redondo" data-zoom="-1" aria-label="Alejar" title="Alejar"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-menos"/></svg></button>
+              <button type="button" class="boton-redondo" data-zoom="1" aria-label="Acercar" title="Acercar"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-mas"/></svg></button>
+              <button type="button" class="boton-redondo" id="centrar" aria-label="Volver a ver el barrio entero" title="Ver el barrio entero"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-mira"/></svg></button>
+              <button type="button" class="boton-redondo" id="ampliar" aria-label="Ver el barrio en pantalla completa" title="Pantalla completa"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-ampliar"/></svg></button>
+            </div>
+          </div>
+          <section class="vidrio pastilla-nota leyenda-escena" aria-label="Qué significa cada marca del barrio">
+            <span><i class="sello fuego" aria-hidden="true"></i>Casa con caso</span>
+            <span><i class="sello agua" aria-hidden="true"></i>Criadero</span>
+            <span><i class="sello lima" aria-hidden="true"></i>Controlada</span>
+            <span><i class="sello mosca" aria-hidden="true"></i>Mosquitos</span>
+          </section>
+          <p class="nota centrada"><span class="solo-raton">Arrastra para moverte y usa la rueda para acercarte.</span><span class="solo-tactil">Con dos dedos te mueves y te acercas.</span> Casas y calles reales de Pueblo Nuevo · © OpenStreetMap</p>
+        </div>
 
-    <p class="credito">Maqueta · casas y calles reales de OpenStreetMap · cifras de ejemplo</p>
+        <div class="heroe-lado">
+          <div class="vidrio tarjeta">
+            <div class="panel-cabeza"><h2 class="con-icono"><span class="sello-icono"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-capas"/></svg></span>Así va el barrio</h2><span class="pie">Esta semana</span></div>
+            <div class="anillos" id="anillos"></div>
+            <dl class="cuadricula">
+              <div><dt>Sin contagiar</dt><dd>78,912</dd></div>
+              <div><dt>Ya inmunes</dt><dd>1,418</dd></div>
+              <div><dt>Mosquitos por casa</dt><dd>6.2 <span class="delta baja">−1.4</span></dd></div>
+              <div><dt>Turnos de brigada</dt><dd><span id="kpi-turnos">3</span> de 8</dd></div>
+            </dl>
+          </div>
+          <div class="vidrio tarjeta">
+            <div class="panel-cabeza"><h2>Focos del barrio</h2><span class="pastilla-verde">5 en atención</span></div>
+            <ul class="focos">
+              <li><button type="button" class="foco" aria-pressed="false" data-x="300" data-y="300" data-sello="fuego"><span class="sello fuego" aria-hidden="true"></span><span class="foco-texto"><b>Manzana B · Mateo Pumacahua</b><i>7 casos · 12 criaderos</i></span><span class="pastilla alta">Creciendo</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="583" data-y="72" data-sello="fuego"><span class="sello fuego" aria-hidden="true"></span><span class="foco-texto"><b>Mercado Santa Rosa</b><i>4 casos · mucha gente de paso</i></span><span class="pastilla alta">Creciendo</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="560" data-y="205" data-sello="agua"><span class="sello agua" aria-hidden="true"></span><span class="foco-texto"><b>Manzana D · Los Álamos</b><i>9 criaderos, sin casos aún</i></span><span class="pastilla media">Vigilar</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="379" data-y="143" data-sello="agua"><span class="sello agua" aria-hidden="true"></span><span class="foco-texto"><b>Colegio San Miguel Arcángel</b><i>Tanques sin tapa</i></span><span class="pastilla media">Vigilar</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="240" data-y="355" data-sello="lima"><span class="sello lima" aria-hidden="true"></span><span class="foco-texto"><b>Manzana A · Santa Rosa</b><i>Limpiada hace 3 días</i></span><span class="pastilla baja">Controlado</span></button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <section class="fila-anos" aria-labelledby="decisiones-titulo">
+        <div class="fila-cabeza">
+          <h2 id="decisiones-titulo">Decisiones de esta semana</h2>
+          <span class="etiqueta-gris" id="turnos-libres">5 turnos libres</span>
+          <span class="turnos" id="turnos-puntos" role="img" aria-label="3 de 8 turnos usados esta semana."><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="decisiones">
+          <article class="vidrio tarjeta decision destacada" data-costo="1">
+            <div class="decision-titulo">
+              <span class="sello-icono grande"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-gota"/></svg></span>
+              <div><h3>Eliminar criaderos en la manzana B</h3><p>26 casas con bidones destapados</p></div>
+              <span class="decision-marca">Recomendada</span>
+            </div>
+            <dl class="decision-datos">
+              <div><dt>Efecto</dt><dd>−38 mosquitos por casa</dd></div>
+              <div><dt>Costo</dt><dd>1 turno</dd></div>
+            </dl>
+            <div class="decision-botones">
+              <button type="button" class="boton-suave ver" aria-pressed="false" data-x="300" data-y="300" data-rotulo="Manzana B" data-nota="7 casos · 12 criaderos" data-sello="fuego"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-pin"/></svg>Ver en el mapa</button>
+              <button type="button" class="boton-oscuro enviar" data-hecho="Brigada enviada">Enviar brigada</button>
+            </div>
+            <p class="enviada" hidden aria-live="polite"><span class="punto" aria-hidden="true"></span><span class="enviada-texto"></span><button type="button" class="boton-suave deshacer"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-deshacer"/></svg>Deshacer</button></p>
+          </article>
+          <article class="vidrio tarjeta decision" data-costo="2">
+            <div class="decision-titulo">
+              <span class="sello-icono grande agua"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-escudo"/></svg></span>
+              <div><h3>Larvicida en los tanques del colegio San Miguel Arcángel</h3><p>3 tanques de agua sin tapa</p></div>
+            </div>
+            <dl class="decision-datos">
+              <div><dt>Efecto</dt><dd>Dura 8 semanas</dd></div>
+              <div><dt>Costo</dt><dd>2 turnos</dd></div>
+            </dl>
+            <div class="decision-botones">
+              <button type="button" class="boton-suave ver" aria-pressed="false" data-x="379" data-y="143" data-rotulo="Colegio San Miguel Arcángel" data-nota="3 tanques de agua sin tapa" data-sello="agua"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-pin"/></svg>Ver en el mapa</button>
+              <button type="button" class="boton-oscuro enviar" data-hecho="Larvicida pedido">Pedir larvicida</button>
+            </div>
+            <p class="enviada" hidden aria-live="polite"><span class="punto" aria-hidden="true"></span><span class="enviada-texto"></span><button type="button" class="boton-suave deshacer"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-deshacer"/></svg>Deshacer</button></p>
+          </article>
+          <article class="vidrio tarjeta decision" data-costo="3">
+            <div class="decision-titulo">
+              <span class="sello-icono grande tierra"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-viento"/></svg></span>
+              <div><h3>Fumigar el sector sur</h3><p>Los mosquitos vuelven en un mes</p></div>
+            </div>
+            <dl class="decision-datos">
+              <div><dt>Efecto</dt><dd>−61 mosquitos por casa</dd></div>
+              <div><dt>Costo</dt><dd>3 turnos</dd></div>
+            </dl>
+            <div class="decision-botones">
+              <button type="button" class="boton-suave ver" aria-pressed="false" data-x="425" data-y="390" data-rotulo="Sector sur" data-nota="Donde más casas tienen caso" data-sello="fuego"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-pin"/></svg>Ver en el mapa</button>
+              <button type="button" class="boton-oscuro enviar" data-hecho="Fumigación programada">Programar fumigación</button>
+            </div>
+            <p class="enviada" hidden aria-live="polite"><span class="punto" aria-hidden="true"></span><span class="enviada-texto"></span><button type="button" class="boton-suave deshacer"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-deshacer"/></svg>Deshacer</button></p>
+          </article>
+        </div>
+      </section>
+    </main>
   </div>
-</main>
-<script type="module" src="maqueta.js?v=1"></script>
+</div>
+<script type="module" src="maqueta.js?v=16"></script>
 </body>
 </html>

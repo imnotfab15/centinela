@@ -16,10 +16,10 @@ Con 5 personas se encuentran los problemas más visibles. No alcanza para dar po
 
 ## Antes de empezar
 
-1. Abre PowerShell y ejecuta:
+1. Abre PowerShell en la carpeta del proyecto y ejecuta:
 
    ```powershell
-   python -m http.server 8123 --directory C:\PORTAFOLIO\centinela\web
+   python -m http.server 8123 --directory web
    ```
 
    Si avisa que el puerto está en uso, la página ya está funcionando.

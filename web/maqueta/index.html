@@ -32,7 +32,7 @@
         <button type="button" data-capa="brigadas" aria-pressed="false"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-escudo"/></svg>Brigadas</button>
       </div>
       <div class="superior-fin">
-        <p class="aviso" id="aviso" aria-live="polite"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-info"/></svg><span>Maqueta: cifras de ejemplo</span></p>
+        <p class="aviso" id="aviso" aria-live="polite"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-info"/></svg><span>Maqueta: casos inventados</span></p>
         <button type="button" class="boton-oscuro" id="avanzar"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-calendario"/></svg><span>Avanzar una semana</span></button>
       </div>
     </header>
@@ -63,7 +63,7 @@
 
         <div class="heroe-centro">
           <div class="escena" id="escena">
-            <canvas id="lienzo" tabindex="0" role="img" aria-label="Barrio de Pueblo Nuevo en 3D, con sus casas y calles reales, y marcas de casas con caso, criaderos y zonas ya controladas." aria-describedby="ayuda-escena"></canvas>
+            <canvas id="lienzo" tabindex="0" role="img" aria-label="Barrio de Pueblo Nuevo en 3D, con sus casas y calles reales y marcas inventadas de casas con caso, criaderos y zonas ya controladas." aria-describedby="ayuda-escena"></canvas>
             <p id="ayuda-escena" class="solo-lectores">Con el teclado: flechas para moverte, más y menos para acercar o alejar, cero para ver el barrio entero.</p>
             <svg class="guias" id="guias" aria-hidden="true"></svg>
             <div id="chips" class="chips"></div>
@@ -91,7 +91,7 @@
             <span><i class="sello lima" aria-hidden="true"></i>Controlada</span>
             <span><i class="sello mosca" aria-hidden="true"></i>Mosquitos</span>
           </section>
-          <p class="nota centrada"><span class="solo-raton">Arrastra para moverte y usa la rueda para acercarte.</span><span class="solo-tactil">Con dos dedos te mueves y te acercas.</span> Casas y calles reales de Pueblo Nuevo · © OpenStreetMap</p>
+          <p class="nota centrada"><span class="solo-raton">Arrastra para moverte y usa la rueda para acercarte.</span><span class="solo-tactil">Con dos dedos te mueves y te acercas.</span> Calles y casas reales de Pueblo Nuevo (© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>); los casos, criaderos y focos son inventados.</p>
         </div>
 
         <div class="heroe-lado">
@@ -108,11 +108,11 @@
           <div class="vidrio tarjeta">
             <div class="panel-cabeza"><h2>Focos del barrio</h2><span class="pastilla-verde">5 en atención</span></div>
             <ul class="focos">
-              <li><button type="button" class="foco" aria-pressed="false" data-x="300" data-y="300" data-sello="fuego"><span class="sello fuego" aria-hidden="true"></span><span class="foco-texto"><b>Manzana B · Mateo Pumacahua</b><i>7 casos · 12 criaderos</i></span><span class="pastilla alta">Creciendo</span></button></li>
-              <li><button type="button" class="foco" aria-pressed="false" data-x="583" data-y="72" data-sello="fuego"><span class="sello fuego" aria-hidden="true"></span><span class="foco-texto"><b>Mercado Santa Rosa</b><i>4 casos · mucha gente de paso</i></span><span class="pastilla alta">Creciendo</span></button></li>
-              <li><button type="button" class="foco" aria-pressed="false" data-x="560" data-y="205" data-sello="agua"><span class="sello agua" aria-hidden="true"></span><span class="foco-texto"><b>Manzana D · Los Álamos</b><i>9 criaderos, sin casos aún</i></span><span class="pastilla media">Vigilar</span></button></li>
-              <li><button type="button" class="foco" aria-pressed="false" data-x="379" data-y="143" data-sello="agua"><span class="sello agua" aria-hidden="true"></span><span class="foco-texto"><b>Colegio San Miguel Arcángel</b><i>Tanques sin tapa</i></span><span class="pastilla media">Vigilar</span></button></li>
-              <li><button type="button" class="foco" aria-pressed="false" data-x="240" data-y="355" data-sello="lima"><span class="sello lima" aria-hidden="true"></span><span class="foco-texto"><b>Manzana A · Santa Rosa</b><i>Limpiada hace 3 días</i></span><span class="pastilla baja">Controlado</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="300" data-y="300" data-sello="fuego"><span class="sello fuego" aria-hidden="true"></span><span class="foco-texto"><b>Manzana B</b><i>7 casos · 12 criaderos</i></span><span class="pastilla alta">Creciendo</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="650" data-y="140" data-sello="fuego"><span class="sello fuego" aria-hidden="true"></span><span class="foco-texto"><b>Mercado del barrio</b><i>4 casos · mucha gente de paso</i></span><span class="pastilla alta">Creciendo</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="560" data-y="205" data-sello="agua"><span class="sello agua" aria-hidden="true"></span><span class="foco-texto"><b>Manzana D</b><i>9 criaderos, sin casos aún</i></span><span class="pastilla media">Vigilar</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="426" data-y="238" data-sello="agua"><span class="sello agua" aria-hidden="true"></span><span class="foco-texto"><b>Colegio del barrio</b><i>Tanques sin tapa</i></span><span class="pastilla media">Vigilar</span></button></li>
+              <li><button type="button" class="foco" aria-pressed="false" data-x="240" data-y="355" data-sello="lima"><span class="sello lima" aria-hidden="true"></span><span class="foco-texto"><b>Manzana A</b><i>Limpiada hace 3 días</i></span><span class="pastilla baja">Controlado</span></button></li>
             </ul>
           </div>
         </div>
@@ -144,14 +144,14 @@
           <article class="vidrio tarjeta decision" data-costo="2">
             <div class="decision-titulo">
               <span class="sello-icono grande agua"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-escudo"/></svg></span>
-              <div><h3>Larvicida en los tanques del colegio San Miguel Arcángel</h3><p>3 tanques de agua sin tapa</p></div>
+              <div><h3>Larvicida en los tanques del colegio</h3><p>3 tanques de agua sin tapa</p></div>
             </div>
             <dl class="decision-datos">
               <div><dt>Efecto</dt><dd>Dura 8 semanas</dd></div>
               <div><dt>Costo</dt><dd>2 turnos</dd></div>
             </dl>
             <div class="decision-botones">
-              <button type="button" class="boton-suave ver" aria-pressed="false" data-x="379" data-y="143" data-rotulo="Colegio San Miguel Arcángel" data-nota="3 tanques de agua sin tapa" data-sello="agua"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-pin"/></svg>Ver en el mapa</button>
+              <button type="button" class="boton-suave ver" aria-pressed="false" data-x="426" data-y="238" data-rotulo="Colegio del barrio" data-nota="3 tanques de agua sin tapa" data-sello="agua"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-pin"/></svg>Ver en el mapa</button>
               <button type="button" class="boton-oscuro enviar" data-hecho="Larvicida pedido">Pedir larvicida</button>
             </div>
             <p class="enviada" hidden aria-live="polite"><span class="punto" aria-hidden="true"></span><span class="enviada-texto"></span><button type="button" class="boton-suave deshacer"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#i-deshacer"/></svg>Deshacer</button></p>
@@ -176,6 +176,6 @@
     </main>
   </div>
 </div>
-<script type="module" src="maqueta.js?v=16"></script>
+<script type="module" src="maqueta.js?v=17"></script>
 </body>
 </html>

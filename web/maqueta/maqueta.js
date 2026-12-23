@@ -364,7 +364,7 @@ const redibujar = () => { pendiente ||= requestAnimationFrame(dibujarAhora); };
 
 // --- Etiquetas flotantes ---
 const CHIPS = [
-  { b: "Colegio San Miguel Arcángel", i: "3 tanques de agua sin tapa", s: "agua", capa: "criaderos", x: 379, y: 143, z: 8 },
+  { b: "Colegio del barrio", i: "3 tanques de agua sin tapa", s: "agua", capa: "criaderos", x: 426, y: 238, z: 8 },
   { b: "Brigada 2 trabajando", i: "38 casas revisadas hoy", s: "lima", capa: "brigadas", x: 422, y: 120, z: 6 },
   { b: "Manzana B · 7 casos", i: "El foco más grande del barrio", s: "fuego", capa: "casos", x: 300, y: 300, z: 6 },
   { b: "Fumigado hace 6 días", i: "Los mosquitos ya volvieron al 80 %", s: "lima", capa: "brigadas", x: 520, y: 290, z: 6 }

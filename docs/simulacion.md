@@ -1,0 +1,92 @@
+# Simulación: diseño y metas
+
+- **Versión:** 1.0, 22 de diciembre de 2026
+- **Estado:** metas fijadas **antes** de correr el motor. Las curvas reales de Piura 2023 e Ica 2024 ya se habían visto.
+- **Relación con el estudio:** este documento no cambia las métricas ni los resultados de [diseno.md](diseno.md). El estudio compara decisiones con datos reales; la simulación explora qué habría pasado si se actuaba distinto.
+
+## 1. Pregunta
+
+> Si las brigadas hubieran llegado antes, a otro lugar o con mejores datos, ¿cómo habría cambiado el brote?
+
+## 2. Tres escalas, un motor
+
+| Escala | Qué se ve | Cómo se calcula |
+|---|---|---|
+| País | 662 distritos | Personas y mosquitos por grupos, día a día |
+| Ciudad | Pueblo Nuevo (Chincha), casa por casa | Mismas curvas biológicas, por vivienda |
+| Casa | Un recipiente con agua | Ciclo de huevo a mosquito |
+
+Esta versión del documento cubre el motor de distritos. La ciudad y la casa se añaden después de pasar las pruebas de la sección 5.
+
+## 3. Motor de distritos
+
+**Personas:** susceptibles → incubando → contagiosas → inmunes.
+**Mosquitos:** crías en el agua → hembras sanas → incubando el virus → infecciosas.
+**Clima:** la temperatura cambia siete rasgos del mosquito y el virus; la lluvia aumenta los criaderos.
+**Movilidad:** una parte pequeña del contagio viene de distritos cercanos y poblados.
+
+### Valores tomados de estudios
+
+| Dato | Valor | Fuente |
+|---|---|---|
+| Picaduras, huevos, supervivencia, desarrollo, vida adulta e infección según la temperatura | Curvas de *Aedes aegypti*, tabla B del anexo S2 | [Mordecai et al., 2017](https://doi.org/10.1371/journal.pntd.0005568) |
+| Incubación en personas | 5.9 días | [Chan y Johansson, 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3511440/) |
+| Días en que una persona contagia al mosquito | 5 (4 a 5 en el serotipo 1, menos en el 4) | [Nguyet et al., 2013](https://pubmed.ncbi.nlm.nih.gov/23674683/) |
+| Protección tras infectarse | 2 años (el estudio estima de 1 a 3) | [Reich et al., 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3730691) |
+| Supervivencia diaria del mosquito en la calle | 0.93 | [Estudio en Dar es Salaam](https://www.researchsquare.com/article/rs-10155187), sin revisión por pares |
+| Efecto de fumigar una ciudad | 60 % menos adultos; vuelven en un mes | [Gunning et al., 2018, Iquitos](https://pmc.ncbi.nlm.nih.gov/articles/PMC5906025) |
+
+### Corrección del clima
+
+Cada celda de NASA POWER mezcla decenas de kilómetros. En Ica mezcla la costa con los Andes: marca 20.3 °C en febrero y la estación San Camilo promedia 26 °C. Se suma la diferencia mensual entre la [normal 1991–2020](https://www.climate-zone.com/climate/pe/ica/) (SENAMHI, tomada de un sitio que la recopila) y el promedio satelital 2000–2020. En Piura la diferencia es de cerca de 1 °C.
+
+La corrección mensual se aplica a los distritos que comparten celda con la estación. Las demás celdas (Chincha, Pisco, Chulucanas, Talara y otras) no tienen una normal verificada: cada una usa una corrección propia, ajustada entre 0 y 6 °C.
+
+### Valores que se ajustan
+
+| Valor | Alcance |
+|---|---|
+| Criaderos por persona | Uno por distrito |
+| Fracción de infecciones que se registra (5 a 30 %) | Común |
+| Efecto y duración de la lluvia | Común |
+| Movilidad entre distritos | Común |
+| Corrección de temperatura (0 a 6 °C) | Una por celda de clima sin estación |
+
+Las infecciones iniciales salen de los casos de las 4 semanas previas, y la inmunidad inicial de los casos de los 2 años previos. No se ajustan a mano.
+
+## 4. Datos
+
+- Casos por distrito y semana (MINSA), clima (NASA POWER) y centros de distrito (IGN/HDX), ya usados en el estudio.
+- Población 2018–2026: [INEI](https://www.gob.pe/institucion/inei/informes-publicaciones/6894980-peru-poblacion-total-proyectada-al-30-de-junio-de-cada-ano-segun-departamento-provincia-y-distrito-2018-2026), descargada el 22 de diciembre de 2026. Son proyecciones preliminares.
+- Calles y casas de Pueblo Nuevo: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
+- Google Maps se usó solo para observar el aspecto del lugar. No se copia ni se calca nada de ahí.
+
+## 5. Pruebas y metas
+
+| Prueba | Qué se hace | Meta |
+|---|---|---|
+| **A. Reproducir** | Ajustar todo con Piura 2023 | Total ±15 %; semana del pico ±2; altura del pico ±25 %; eficiencia semanal ≥ 0.80 |
+| **B. Trasladar** | Ica 2024 con los valores comunes de Piura; solo se ajustan los criaderos y la corrección de clima | Las mismas metas |
+| **C. Año desconocido** | Ajustar con Ica 2023 y continuar hasta 2024 sin tocar nada | Total entre la mitad y el doble; pico ±4 semanas; mejor que repetir 2023 |
+| **D. ¿Importa el clima?** | Repetir A y B con clima constante | La eficiencia baja al menos 0.10 |
+| **E. Fumigación** | Fumigar y observar los mosquitos | Vuelven al 90 % en 5 semanas o menos |
+
+La eficiencia semanal (Nash–Sutcliffe) vale 1 si la curva es idéntica y 0 si no supera al promedio.
+
+**Si falla A o B**, la simulación se presenta como ilustrativa y no como reproducción de brotes reales.
+**Si falla C**, se dice que reproduce brotes pasados pero no los anticipa.
+**Si falla D**, se dice que el clima no aporta.
+
+## 6. Límites
+
+- Son estimaciones bajo supuestos, no evidencia del efecto real de una brigada.
+- Un solo virus: no distingue los cuatro serotipos.
+- Parte de los criaderos reales depende de cortes de agua, limpieza y campañas que no están en los datos. Ese efecto queda dentro del valor de cada distrito.
+- La temperatura es el promedio semanal; no incluye la variación entre el día y la noche.
+- No se simulan semanas actuales ni futuras. No es una herramienta sanitaria oficial.
+
+## 7. Registro de cambios
+
+| Fecha | Cambio | Motivo |
+|---|---|---|
+| 2026-12-22 | Versión inicial | – |

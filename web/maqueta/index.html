@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta del simulador · Centinela</title>
+<link rel="stylesheet" href="estilos.css?v=1">
+</head>
+<body>
+<main class="escena">
+  <canvas id="lienzo" aria-label="Vista del barrio de Pueblo Nuevo, Chincha, con sus casas y calles reales."></canvas>
+
+  <div class="capa">
+    <section class="tarjeta cabecera">
+      <p class="lugar">Pueblo Nuevo <span>Chincha, Ica</span></p>
+      <p class="fecha">Semana 14 · abril de 2024</p>
+      <p class="cifra"><b>153</b> personas con dengue</p>
+      <p class="dato">De 1 406 en todo el distrito ese año</p>
+    </section>
+
+    <nav class="escalas" aria-label="Escala">
+      <button type="button">País</button>
+      <button type="button" aria-current="true">Ciudad</button>
+      <button type="button">Casa</button>
+    </nav>
+
+    <section class="tarjeta brigadas">
+      <header>
+        <h2>Tus brigadas</h2>
+        <p class="turnos">3 de 8 esta semana</p>
+      </header>
+      <button type="button" class="accion lima">
+        <span class="icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3c3.6 4.1 5.4 7 5.4 9.1A5.4 5.4 0 0 1 12 17.5a5.4 5.4 0 0 1-5.4-5.4C6.6 10 8.4 7.1 12 3Z"/><path d="M4 20.5h16"/></svg>
+        </span>
+        <span class="texto"><b>Eliminar criaderos</b><i>Voltea el agua guardada</i></span>
+        <span class="turno">1 turno</span>
+      </button>
+      <button type="button" class="accion lila">
+        <span class="icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>
+        </span>
+        <span class="texto"><b>Larvicida</b><i>Trata el agua que no se puede botar</i></span>
+        <span class="turno">2 turnos</span>
+      </button>
+      <button type="button" class="accion naranja">
+        <span class="icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 4h4v5H9zM9 9h4l5 4v7H4v-7l5-4Z"/><path d="M19 6h2M19 10h2"/></svg>
+        </span>
+        <span class="texto"><b>Fumigar</b><i>Mata adultos, vuelven en un mes</i></span>
+        <span class="turno">3 turnos</span>
+      </button>
+    </section>
+
+    <section class="tarjeta casa" id="ficha">
+      <p class="titulo">Calle Mateo Pumacahua 406</p>
+      <ul>
+        <li><span class="punto agua"></span>2 recipientes con larvas</li>
+        <li><span class="punto enfermo"></span>1 persona con dengue</li>
+        <li><span class="punto sano"></span>5 vecinos sin contagiar</li>
+      </ul>
+      <p class="pie">Clic en cualquier casa</p>
+    </section>
+
+    <section class="tarjeta curva">
+      <header>
+        <h2>Casos por semana</h2>
+        <p class="leyenda"><span class="marca real"></span>Lo que pasó <span class="marca tuya"></span>Tu partida</p>
+      </header>
+      <svg viewBox="0 0 260 72" preserveAspectRatio="none" aria-label="Curva de casos: la partida va por debajo de lo que pasó."><g id="curvas"></g></svg>
+      <p class="pie"><b>86 casos menos</b> que en la realidad</p>
+    </section>
+
+    <p class="credito">Maqueta · casas y calles reales de OpenStreetMap · cifras de ejemplo</p>
+  </div>
+</main>
+<script type="module" src="maqueta.js?v=1"></script>
+</body>
+</html>

@@ -17,7 +17,7 @@ from centinela.panel import cargar_panel
 from centinela.poblacion import POBLACION
 
 SALIDA = Path("data/processed/escenarios")
-DESDE, HASTA = date(2020, 12, 27), date(2025, 1, 4)
+DESDE, HASTA = date(2019, 12, 29), date(2025, 1, 4)
 REGIONES = {"piura": "PIURA", "ica": "ICA"}
 
 # Temperatura media mensual 1991-2020 de la estación (SENAMHI, vía climate-zone.com).
@@ -71,7 +71,7 @@ def exportar(region: str) -> dict:
         distritos.append({
             "ubigeo": ubigeo,
             "nombre": datos["distrito"][0],
-            "poblacion": {a: poblacion[ubigeo, a] for a in range(2021, 2025)},
+            "poblacion": {a: poblacion[ubigeo, a] for a in range(2020, 2025)},
             "lat": round(centros[ubigeo][0], 4),
             "lon": round(centros[ubigeo][1], 4),
             "celda": nombres_celda.index(c),

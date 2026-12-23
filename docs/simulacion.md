@@ -1,6 +1,6 @@
 # Simulación: diseño y metas
 
-- **Versión:** 1.0, 22 de diciembre de 2026
+- **Versión:** 1.1, 22 de diciembre de 2026
 - **Estado:** metas fijadas **antes** de correr el motor. Las curvas reales de Piura 2023 e Ica 2024 ya se habían visto.
 - **Relación con el estudio:** este documento no cambia las métricas ni los resultados de [diseno.md](diseno.md). El estudio compara decisiones con datos reales; la simulación explora qué habría pasado si se actuaba distinto.
 
@@ -77,6 +77,31 @@ La eficiencia semanal (Nash–Sutcliffe) vale 1 si la curva es idéntica y 0 si 
 **Si falla C**, se dice que reproduce brotes pasados pero no los anticipa.
 **Si falla D**, se dice que el clima no aporta.
 
+### 5.1 Resultado de la versión 1.0 y nuevas pruebas
+
+| Prueba 1.0 | Total | Pico | Altura | Eficiencia | ¿Cumple? |
+|---|---:|---:|---:|---:|---|
+| A. Piura 2023 | −17.5 % | +1 semana | −24.8 % | 0.935 | No, por el total |
+| B. Ica 2024 | −15.8 % | +1 semana | +4.9 % | 0.937 | No, por el total |
+| C. Ica 2024 desde 2023 | −64.1 % | +3 semanas | −62.1 % | 0.315 | No |
+| D. Clima constante | – | – | – | 0.920 y 0.982 | No: imita igual o mejor |
+
+Una sola ola se explica de muchas formas: porque se agotan las personas por contagiar o porque enfría. Varios años seguidos obligan al motor a explicar también los inviernos y las diferencias entre un año y otro.
+
+**Cambios del motor:** la inmunidad se pierde en 2 años en promedio, llegan pocos contagios de fuera de la región y se comparan dos explicaciones:
+
+- **H1, todos expuestos:** cualquier habitante puede contagiarse. El registro se ajusta.
+- **H2, zonas de riesgo:** solo una parte de cada distrito vive donde circula el mosquito. Esa parte se ajusta y el registro queda fijo en 15 %.
+
+| Prueba 1.1 | Qué se hace | Meta |
+|---|---|---|
+| **A2** | Ajustar Piura 2022 y 2023 seguidos | En cada año: total ±25 %, pico ±3 semanas. Eficiencia de los dos años ≥ 0.80 |
+| **B2** | Ica 2022 y 2023 con los valores comunes de Piura | Las mismas metas |
+| **C2** | Continuar hasta 2024 en ambas regiones, sin tocar nada | Total entre la mitad y el doble; pico ±4 semanas; más eficiencia que repetir 2023 |
+| **D2** | Repetir con clima constante | La eficiencia de A2 o B2 baja al menos 0.10, o C2 empeora |
+
+Si C2 falla, el motor no se usa para afirmar qué habría pasado en un año completo. Se usará para comparar decisiones dentro de un brote ya ajustado, mostrando el resultado de H1 y H2 como rango.
+
 ## 6. Límites
 
 - Son estimaciones bajo supuestos, no evidencia del efecto real de una brigada.
@@ -90,3 +115,5 @@ La eficiencia semanal (Nash–Sutcliffe) vale 1 si la curva es idéntica y 0 si 
 | Fecha | Cambio | Motivo |
 |---|---|---|
 | 2026-12-22 | Versión inicial | – |
+| 2026-12-22 | Los mosquitos previos al inicio pican a los enfermos que había en esas semanas | Defecto: el brote arrancaba con todos los mosquitos sanos y se atrasaba |
+| 2026-12-22 | 1.1: las pruebas pasan de un brote a varios años seguidos (sección 5.1). Se definió después de ver el resultado de la 1.0 y antes de correr la 1.1 | La versión 1.0 **no pasó**: con clima constante se imitaba cada brote igual de bien |

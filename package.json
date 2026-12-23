@@ -1,0 +1,9 @@
+{
+  "name": "centinela",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test pruebas-motor/*.test.js",
+    "calibrar": "node calibracion/calibrar.js"
+  }
+}

@@ -1,6 +1,6 @@
 # Simulación: diseño y metas
 
-- **Versión:** 1.1, 22 de diciembre de 2026
+- **Versión:** 1.2, 22 de diciembre de 2026
 - **Estado:** metas fijadas **antes** de correr el motor. Las curvas reales de Piura 2023 e Ica 2024 ya se habían visto.
 - **Relación con el estudio:** este documento no cambia las métricas ni los resultados de [diseno.md](diseno.md). El estudio compara decisiones con datos reales; la simulación explora qué habría pasado si se actuaba distinto.
 
@@ -102,10 +102,38 @@ Una sola ola se explica de muchas formas: porque se agotan las personas por cont
 
 Si C2 falla, el motor no se usa para afirmar qué habría pasado en un año completo. Se usará para comparar decisiones dentro de un brote ya ajustado, mostrando el resultado de H1 y H2 como rango.
 
+### 5.2 Resultado de la versión 1.1
+
+Se ajustan Piura 2022 y 2023. Ica recibe los mismos valores comunes y solo ajusta los suyos. Después, ambas regiones siguen hasta 2024 sin tocar nada.
+
+**H2 (zonas de riesgo) con clima real:**
+
+| Año | Piura | Ica |
+|---|---|---|
+| 2022 | +20 %, pico +2 semanas | +4 %, pico exacto |
+| 2023 | −11 %, pico +1 semana | −19 %, pico exacto |
+| Eficiencia 2022–2023 | **0.951** | **0.932** |
+| 2024, sin ver | **−71 %**, pico +2 | −15 %, pico +4, eficiencia 0.60 |
+
+| Prueba | ¿Cumple? | Detalle |
+|---|---|---|
+| **A2** Piura | Sí | Totales y picos dentro del margen; eficiencia 0.951 |
+| **B2** Ica | Sí | Con los valores de Piura, sin tocar nada común |
+| **C2** 2024 | **No** | Ica sí (0.60 contra 0.00 de repetir 2023); Piura queda en el 29 % de lo real |
+| **D2** Clima constante | Sí | La eficiencia cae de 0.951 a 0.120 y de 0.932 a 0.187 |
+
+**H1 (todos expuestos) no pasó B2:** con los valores de Piura, Ica 2022 queda en −55 %. El motor usa **H2**: en Ica, la parte de cada distrito donde circula el mosquito resulta ser de 8 a 74 % (la mitad de los distritos, 25 %).
+
+**Por qué falla Piura 2024.** Tras el brote de 2023 el motor deja a casi todos inmunes y espera un 2024 pequeño; en realidad hubo 32 246 casos. La explicación más probable es que circuló otro serotipo, contra el que la inmunidad anterior no protege, y el motor tiene un solo virus. En Ica el brote grande fue el de 2024, así que ahí el efecto no aparece.
+
+### 5.3 Alcance que queda fijo
+
+El simulador **compara decisiones dentro de un brote ya ajustado** (Piura 2023, Ica 2024). No afirma qué habría pasado en un año completo ni en el año siguiente. Cada resultado se presenta como una comparación entre dos caminos del mismo motor, no como un pronóstico.
+
 ## 6. Límites
 
 - Son estimaciones bajo supuestos, no evidencia del efecto real de una brigada.
-- Un solo virus: no distingue los cuatro serotipos.
+- **Un solo virus: no distingue los cuatro serotipos.** Por eso no anticipa un brote que llega por un serotipo nuevo, como seguramente ocurrió en Piura en 2024.
 - Parte de los criaderos reales depende de cortes de agua, limpieza y campañas que no están en los datos. Ese efecto queda dentro del valor de cada distrito.
 - La temperatura es el promedio semanal; no incluye la variación entre el día y la noche.
 - No se simulan semanas actuales ni futuras. No es una herramienta sanitaria oficial.
@@ -116,4 +144,5 @@ Si C2 falla, el motor no se usa para afirmar qué habría pasado en un año comp
 |---|---|---|
 | 2026-12-22 | Versión inicial | – |
 | 2026-12-22 | Los mosquitos previos al inicio pican a los enfermos que había en esas semanas | Defecto: el brote arrancaba con todos los mosquitos sanos y se atrasaba |
+| 2026-12-22 | 1.2: resultado de las pruebas 1.1 y alcance definitivo (sección 5.2). El motor usa H2 | A2, B2 y D2 se cumplen; C2 falla en Piura |
 | 2026-12-22 | 1.1: las pruebas pasan de un brote a varios años seguidos (sección 5.1). Se definió después de ver el resultado de la 1.0 y antes de correr la 1.1 | La versión 1.0 **no pasó**: con clima constante se imitaba cada brote igual de bien |
